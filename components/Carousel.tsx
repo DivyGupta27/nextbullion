@@ -41,7 +41,7 @@ export default function Carousel() {
               alt={`Slide ${index + 1}`}
               fill
               priority={index === 0}
-              className="object-cover"
+              className="object-fit"
               sizes="100vw"
             />
           </div>

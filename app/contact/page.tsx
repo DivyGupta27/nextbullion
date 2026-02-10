@@ -15,7 +15,7 @@ export default function Contact() {
         email: "",
         subject: "",
     });
-  const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(false);
     const handleChange = (
         e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
     ) => {
@@ -60,7 +60,7 @@ export default function Contact() {
     return (
         <>
             <Navbar />
-            <div className=" relative h-[300px] flex items-center justify-center after:content-[''] after:absolute after:inset-0 after:bg-[url('https://bullionmukhwas.com/cdn/shop/files/Contact_us_977c5b68-3f89-430f-816a-d9443e8e6488.png?v=1734092835')] after:bg-cover after:bg-center after:opacity-100"
+            <div className=" relative h-[400px] flex items-center justify-center after:content-[''] after:absolute after:inset-0 after:bg-[url('https://bullionmukhwas.com/cdn/shop/files/Contact_us_977c5b68-3f89-430f-816a-d9443e8e6488.png?v=1734092835')] after:bg-cover after:bg-center after:opacity-100"
             >
                 <div className="relative z-10 text-center">
                     <h1 className="text-6xl font-medium text-white">
@@ -86,7 +86,7 @@ export default function Contact() {
                         <input type="text" placeholder="Name" name='name' value={formData.name} onChange={handleChange} className="w-full pt-3 border-b border-black mb-4 outline-none" />
                         <input type="email" placeholder="Email" name='email' value={formData.email} onChange={handleChange} className="w-full pt-3 border-b border-black mb-4 outline-none" />
                         <input type="text" placeholder="Subject" name='subject' value={formData.subject} onChange={handleChange} className="w-full pt-3 border-b border-black mb-4 outline-none" />
-                        <button className={`bg-green-600 text-white font-semibold text-lg px-4 py-3 w-[100%] mt-4 uppercase ${loading ? "opacity-50 cursor-not-allowed" : ""}`}>{loading ? "Sending..." : "Send Message"}</button>
+                        <button className={`bg-green-600 text-white font-semibold text-base px-4 py-3 w-[100%] mt-4 uppercase ${loading ? "opacity-50 cursor-not-allowed" : ""}`}>{loading ? "Sending..." : "Send Message"}</button>
                     </form>
                 </div>
 

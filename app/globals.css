@@ -44,7 +44,7 @@ body {
 
 @layer components {
   .heading-underlined {
-    @apply relative inline-block text-lg font-semibold mb-4;
+    @apply relative inline-block text-lg font-semibold ;
   }
 
   .heading-underlined::after {
@@ -63,4 +63,9 @@ body {
   .heading-underlined:hover::after {
     transform: scaleX(1);
   }
+}
+
+.bounce {
+transform: translateY(0.5rem); /* Move up */
+transform: translateY(-0.5rem); /* Move down */
 }

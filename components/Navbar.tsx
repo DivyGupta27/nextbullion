@@ -1,41 +1,153 @@
-
+'use client'
 import Image from "next/image";
 import Link from "next/link";
-
+import { useState } from "react";
+import Register from "./Register";
+import Login from "./Login";
+import Sidenav from "./Sidenav";
+import { useRouter } from "next/navigation";
+import Sidecart from "./Sidecart";
+// import { ChangeEvent, FormEvent } from "react";
+// import { toast } from "react-toastify";
 
 export default function Navbar() {
+// console.log('this is session',localStorage.getItem('token'));
+    const [loginmodal, setloginmodal] = useState(false);
+    const [relog, setrelog] = useState('login');
+    const [searchmodal, setsearchmodal] = useState(false);
+    const [dropdownmodal, setdropdownmodal] = useState(false);
+    const [sidebarmodel, setsidebarmodel] = useState(false);
+    const [sidebarselect, setsidebarselect] = useState('menu');
+    const [open, setOpen] = useState(false);
+    const router = useRouter();
     return (
-        <div className="z-50 w-full border-b border-white/10 mb-5">
-            <div className="container mx-auto h-16 md:h-20 flex items-center justify-between px-4">
-                <div className="flex md:hidden items-center gap-8 origin-top-right">
-                    <div><i className="fa-solid fa-bars-staggered"></i></div>
+        <>
+            <div className="z-50 w-full border-b border-white/10 py-[24px]">
+                <div className="container mx-auto   flex items-center justify-between">
+                    <div className="flex md:hidden items-center gap-8 origin-top-right" onClick={() => setsidebarmodel(true)}>
+                        <div><i className="fa-solid fa-bars-staggered rotate-180"></i></div>
+                    </div>
+                    <div className="flex items-center">
+                        <Link href="/" className="block">
+                            <Image src="/assets/bullion_logo.webp" width={200} height={100} alt="Bullion Logo" />
+                        </Link>
+                    </div>
+
+                    <nav className="hidden md:flex items-center gap-12 justify-center">
+                        <Link href="/" className="text-lg md:text-lg font-semibold heading-underlined transition-transform duration-500 ease-in-out hover:scale-105 hover:text-[#07a007]">Home</Link>
+                        <Link onMouseOver={() => setdropdownmodal(true)} onMouseLeave={() => setdropdownmodal(false)} href="/categories" className=" text-lg md:text-lg font-semibold heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">All Categories</Link>
+                        <Link href="/uphaar" className="font-semibold text-lg md:text-lg heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">Uphaar</Link>
+                        <Link href="/aboutus" className="font-semibold text-xl md:text-lg heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">About Us</Link>
+                        <Link href="/contact" className="font-semibold text-xl md:text-lg heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">Contact Us</Link>
+                    </nav>
+
+                    <div className="flex items-center gap-4">
+                        <div onClick={() => setsearchmodal(true)} className="text-lg md:text-xl cursor-pointer">
+                            <i className="fa-solid fa-magnifying-glass"></i>
+                        </div>
+                        <div onClick={() => {localStorage.getItem('token')?router.push("/account"):setloginmodal(true)}} className="text-lg md:text-xl">
+                            <i className="fa-solid fa-user"></i>
+                        </div>
+                        <div onClick={()=>setOpen(true)} className="text-lg md:text-xl cursor-pointer">
+                            <i className="fa-solid fa-bag-shopping"></i>
+                        </div>
+                    </div>
                 </div>
-                <div className="flex items-center">
-                    <Link href="/" className="block">
-                        <Image src="/assets/bullion_logo.webp" width={200} height={100} alt="Bullion Logo"  />
-                    </Link>
+                {/* <div className="h-screen w-screen bg-black/50 fixed top-0 left-0 z-40"></div> */}
+                <div className={`fixed inset-0 z-40 h-screen ${loginmodal ? 'flex' : 'hidden'} items-center justify-center bg-black/70 px-10`}>
+                    <div className="relative z-50 bg-white shadow-xl px-15 py-10 gap-1 flex flex-col">
+                        <div onClick={() => setloginmodal(false)} className="absolute top-[-35px] transition-transform duration-800 right-0 text-xl  cursor-pointer hover:rotate-180 " ><i className="fa-solid fa-x hover:text-green-400 text-white"></i></div>
+
+                        {/* Logo */}
+                        <div className="border-b border-gray-300 pb-6 flex justify-center">
+                            <Image
+                                src="/assets/bullion_logo.webp"
+                                width={180}
+                                height={90}
+                                alt="Bullion Logo"
+                            />
+                        </div>
+
+                        {/* Content */}
+                        {/* if(session.) */}
+                        <div className={`${relog === 'login' ? 'mt-2' : 'mt-2 hidden'}`}>
+                            <Login setrelog={setrelog} setloginmodal={setloginmodal} />
+
+                        </div>
+                        <div className={`${relog === 'register' ? 'mt-2' : 'mt-2 hidden'}`}>
+                            <Register setrelog={setrelog} setloginmodal={setloginmodal} />
+                        </div>
+                    </div>
                 </div>
 
-                <nav className="hidden md:flex items-center gap-8 justify-center">
-                    <Link href="/" className="text-lg md:text-lg font-semibold heading-underlined transition-transform duration-500 ease-in-out hover:scale-105 hover:text-[#07a007]">Home</Link>
-                    <Link href="/categories" className=" text-lg md:text-lg font-semibold heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">All Categories</Link>
-                    <Link href="/uphaar" className="font-semibold text-lg md:text-lg heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">Uphaar</Link>
-                    <Link href="/aboutus" className="font-semibold text-xl md:text-lg heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">About Us</Link>
-                    <Link href="/contact" className="font-semibold text-xl md:text-lg heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">Contact Us</Link>
-                </nav>
+            </div>
+            <div className={`fixed inset-0 z-50 bg-gray-400/90 flex items-center justify-center transition-all duration-300 ${searchmodal ? 'block' : 'hidden'}`}>
 
-                <div className="flex items-center gap-4">
-                    <Link href="#" className="text-lg md:text-xl">
-                        <i className="fa-solid fa-magnifying-glass"></i>
-                    </Link>
-                    <Link href="/account" className="text-lg md:text-xl">
-                        <i className="fa-solid fa-user"></i>
-                    </Link>
-                    <Link href="/cart" className="text-lg md:text-xl">
-                        <i className="fa-solid fa-bag-shopping"></i>
-                    </Link>
+                <div className="w-screen absolute top-0 h-[90vh] bg-white flex flex-col items-center gap-6 p-10 rounded-lg shadow-lg">
+                    <h1 className="text-4xl font-semibold text-center">
+                        Start typing and hit Enter
+                    </h1>
+
+                    <input
+                        type="text"
+                        placeholder="Search anything"
+                        className="w-full px-4 py-3  outline-none border-b border-gray-300"
+                        autoFocus
+                    />
+                    <div onClick={() => setsearchmodal(false)} className="absolute top-4 right-6 text-xl cursor-pointer " ><i className="fa-solid fa-x hover:text-green-400 text-black"></i></div>
                 </div>
             </div>
-        </div>
+            <div className={`h-[100vh] absolute inset-0 mt-25 z-50 bg-white flex items-center justify-center transition-all duration-500  ${dropdownmodal ? 'block' : 'hidden'}`} onMouseLeave={() => setdropdownmodal(false)} onMouseOver={() => setdropdownmodal(true)}>
+                {/* sdhfishigfhsi */}
+
+                <div className="container mx-auto  h-full flex mt-20 justify-center">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-50">
+                        <div>
+                            <h3 className="text-lg font-semibold mb-4 heading-underline">Mukhwas</h3>
+                            <ul className="space-y-2">
+                                <li><Link href="/about" className="hover:text-green-500">Natural Mukhwas</Link></li>
+                                <li><Link href="/termsofservice" className="hover:text-green-500">Silver Coated Products</Link></li>
+                                <li><Link href="/customercare" className="hover:text-green-500">Dehydrated Fruits</Link></li>
+                                <li><Link href="/faq" className="hover:text-green-500">Jelly & Candy</Link></li>
+                                <li><Link href="/faq" className="hover:text-green-500">Jelly & Candy</Link></li>
+                                <li><Link href="/faq" className="hover:text-green-500">Khatta Churan</Link></li>
+                                <li><Link href="/faq" className="hover:text-green-500">Khatta Mitha Churan</Link></li>
+                                <li><Link href="/faq" className="hover:text-green-500">Sonff</Link></li>
+                                <li><Link href="/faq" className="hover:text-green-500">Chhuara Products</Link></li>
+                                <li><Link href="/faq" className="hover:text-green-500">Sweet Candy</Link></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 className="text-lg font-semibold mb-4 heading-underline">Mixtures</h3>
+                            <ul className="space-y-2">
+                                <li><Link href="/returnrefund" className="hover:text-green-500">Sonff & Supari Mixtures</Link></li>
+                                <li><Link href="/cancellation" className="hover:text-green-500">Sonff Mixtures (Non Supari)</Link></li>
+                                <li><Link href="/privacypolicy" className="hover:text-green-500">Pan & Gulkand Mixtures</Link></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 className="text-lg font-semibold mb-4 heading-underline">Supari</h3>
+                            <ul className="space-y-2">
+                                <li><Link href="/naturalmukhwas" className="hover:text-green-500">Chikni Supari</Link></li>
+                                <li><Link href="/silvercoatedproducts" className="hover:text-green-500">Seki & Cutting Supari</Link></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 className="text-lg font-semibold mb-4 heading-underline">Gift Pack</h3>
+                            <div className="flex space-x-4">
+                                <ul className="space-y-2">
+                                    <li><Link href="/" className="hover:text-green-500">Uphaar</Link></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {/* sidebar */}
+            <div className={`fixed inset-0 z-50 bg-gray-400/90  ${sidebarmodel ? 'block' : 'hidden'}`}>
+                <Sidenav sidebarselect={sidebarselect} setsidebarselect={setsidebarselect} setsidebarmodel={setsidebarmodel} />
+            </div>
+            <Sidecart open={open} setOpen={setOpen} />
+        </>
     )
 }

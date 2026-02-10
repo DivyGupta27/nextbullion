@@ -12,7 +12,7 @@ export default function Footer() {
                             <li><Link href="/about" className="hover:text-green-500">About Us</Link></li>
                             <li><Link href="/termsofservice" className="hover:text-green-500">Terms of Service</Link></li>
                             <li><Link href="/customercare" className="hover:text-green-500">Customer Care</Link></li>
-                            <li><Link href="/faq" className="hover:text-green-500">F.A.Q</Link></li>
+                            <li><Link href="/contact" className="hover:text-green-500">F.A.Q</Link></li>
                         </ul>
                     </div>
                     <div>

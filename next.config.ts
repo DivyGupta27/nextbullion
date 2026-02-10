@@ -14,6 +14,10 @@ const nextConfig = {
         protocol: "https",
         hostname: "tse4.mm.bing.net",
       },
+      {
+        protocol: "https",
+        hostname: "cdn.shopify.com",
+      },
     ],
   },
 };
