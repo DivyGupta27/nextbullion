@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
-import decodeToken from "../functions/decode";
+import decodeToken from "../../functions/decode";
 
 
 export default function Account() {

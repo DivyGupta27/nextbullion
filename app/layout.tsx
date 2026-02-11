@@ -50,7 +50,7 @@ export default function RootLayout({
           pauseOnHover
           draggable
         />
-        <Footer/>
+
       </body>
     </html>
   );

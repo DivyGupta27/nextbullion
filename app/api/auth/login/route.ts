@@ -11,7 +11,7 @@ export async function POST(req: Request) {
 
     const { email, password } = await req.json();
 
-    if (!email || !password) {
+    if (!email || !password) { 
       return NextResponse.json(
         { message: "Email and password are required" },
         { status: 400 }
