@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export default function Sidecart({ open, setOpen }: { open: boolean, setOpen: (open: boolean) => void }) {
+export default function Sidecart({ open, setOpen, handleLogout }: { open: boolean, setOpen: (open: boolean) => void, handleLogout: () => void }) {
     return (
         <div className={`fixed top-0 right-0 h-full z-50 w-[350px] bg-white shadow-lg transform transition-transform duration-300 ease-in-out ${open ? "translate-x-0" : "translate-x-full"}`}>
             <div className="flex items-center justify-center w-full h-10">
@@ -23,6 +23,9 @@ export default function Sidecart({ open, setOpen }: { open: boolean, setOpen: (o
                 <Link href="/admin/orders" className="font-semibold heading-underlined hover:text-[#07a007]" >
                     Orders
                 </Link>
+                <button onClick={handleLogout} className="font-semibold heading-underlined hover:text-[#07a007]">
+                    Logout
+                </button>
             </div>
         </div>
     )

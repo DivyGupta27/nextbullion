@@ -59,15 +59,15 @@ export default function AdminNavbar() {
                 </nav>
 
                 {/* Right: Admin actions */}
-                <div className="md:flex items-center gap-6 hidden bg-red-500 rounded">
-                    <button onClick={handleLogout} className="text-sm font-semibold text-white p-2 hover:bg-red-600 rounded">
-                        Logout
+                <div className="md:flex items-center gap-6 hidden rounded">
+                    <button onClick={handleLogout} className="text-sm font-semibold p-2 text-red-500 rounded cursor-pointer hover:bg-red-100 transition">
+                        <i className="fa-solid fa-arrow-right-from-bracket "></i>
                     </button>
                 </div> 
                 <div className="md:hidden">
                     <i className="fa-solid fa-bars" onClick={() => setOpen(true)}></i>
                 </div>
-                <Adminsidenav open={open} setOpen={setOpen}/>
+                <Adminsidenav open={open} setOpen={setOpen} handleLogout={handleLogout} />
             </div>
         </div>
     );

@@ -13,12 +13,17 @@ type FormData = {
     description: string;
     images?: string | File[];
 };
+type CollectionType = {
+    _id: string;
+    title: string;
+};
 
 export default function AdminProducts() {
     const [images, setImages] = useState<string[]>([]);
     const [preview, setPreview] = useState<string[]>([]);
     const [loading, setLoading] = useState(false);
     const router = useRouter();
+    const [collectionstype, setCollectionstype] = useState<CollectionType[]>([]);
     const [formData, setFormData] = useState<FormData>({
         title: "",
         price: 0,
@@ -52,7 +57,23 @@ export default function AdminProducts() {
         }
     };
 
+    const fetchCollections = async () => {
+        try {
+            const res = await fetch("/api/collection");
+            const data = await res.json();
+            const titlesOnly = (data.collections || []).map((item: any) => ({
+                _id: item._id,
+                title: item.title,
+            }));
+            setCollectionstype(titlesOnly);
+        } catch (error) {
+            console.error("Fetch error:", error);
+        }
+    };
 
+    useEffect(() => {
+        fetchCollections();
+    }, []);
     // cleanup preview URLs
     useEffect(() => {
         return () => {
@@ -178,11 +199,12 @@ export default function AdminProducts() {
                             className="w-full border rounded-lg px-4 py-2 focus:border-green-600 outline-none"
                             required
                         >
-                            <option value="">Select Category</option>
-                            <option value="Mukhwas">Mukhwas</option>
-                            <option value="Mixtures">Mixtures</option>
-                            <option value="Supari">Supari</option>
-                            <option value="Gift Pack">Gift Pack</option>
+                            <option value="">Select Collection</option>
+                            {collectionstype.map((col) => (
+                                <option key={col._id} value={col.title}>
+                                    {col.title}
+                                </option>
+                            ))}
                         </select>
                     </div>
 
