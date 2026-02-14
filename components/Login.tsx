@@ -25,7 +25,6 @@ export default function Login({
   useEffect(() => {
     const data = decodeToken();
     setUserData(data);
-    console.log(data);
   }, []);
   const [loading, setLoading] = useState(false);
   const router = useRouter();

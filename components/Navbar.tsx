@@ -35,8 +35,8 @@ export default function Navbar() {
 
                     <nav className="hidden md:flex items-center gap-12 justify-center">
                         <Link href="/" className="text-lg md:text-lg font-semibold heading-underlined transition-transform duration-500 ease-in-out hover:scale-105 hover:text-[#07a007]">Home</Link>
-                        <Link onMouseOver={() => setdropdownmodal(true)} onMouseLeave={() => setdropdownmodal(false)} href="/categories" className=" text-lg md:text-lg font-semibold heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">All Categories</Link>
-                        <Link href="/uphaar" className="font-semibold text-lg md:text-lg heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">Uphaar</Link>
+                        <Link onMouseOver={() => setdropdownmodal(true)} onMouseLeave={() => setdropdownmodal(false)} href="/collections" className=" text-lg md:text-lg font-semibold heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">All Categories</Link>
+                        <Link href="/collections/uphaar" className="font-semibold text-lg md:text-lg heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">Uphaar</Link>
                         <Link href="/aboutus" className="font-semibold text-xl md:text-lg heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">About Us</Link>
                         <Link href="/contact" className="font-semibold text-xl md:text-lg heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">Contact Us</Link>
                     </nav>

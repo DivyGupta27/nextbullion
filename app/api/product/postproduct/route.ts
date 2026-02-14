@@ -8,21 +8,42 @@ export async function POST(req: Request) {
 
     const body = await req.json();
 
-    const { title, price, category, description, images } = body;
-    console.log("Received product data:", { title, price, category, description, images });
-    if (!title || !price || !category) {
+    const { title, category, description, images, wap } = body;
+
+    console.log("Received product data:", {
+      title,
+      category,
+      description,
+      images,
+      wap,
+    });
+
+    // Basic validation
+    if (!title || !category || !wap || wap.length === 0) {
       return NextResponse.json(
         { message: "Missing required fields" },
         { status: 400 }
       );
     }
 
+    // Optional: validate weight entries
+    const invalidWeight = wap.some(
+      (item: any) => !item.weight || !item.price
+    );
+
+    if (invalidWeight) {
+      return NextResponse.json(
+        { message: "Invalid weight/price entries" },
+        { status: 400 }
+      );
+    }
+
     const product = await Product.create({
       title,
-      price,
       category,
       description,
       images,
+      wap,
     });
 
     return NextResponse.json(

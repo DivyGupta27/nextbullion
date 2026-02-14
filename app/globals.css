@@ -41,6 +41,21 @@ body {
     background-color: black;
   }
 }
+@layer components {
+  .heading-underl {
+    @apply relative inline-block text-lg font-semibold mb-4;
+  }
+
+  .heading-underl::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -0.25rem;
+    width: 90%;
+    height: 1px;
+    background-color: #28a745;
+  }
+}
 
 @layer components {
   .heading-underlined {
@@ -68,4 +83,11 @@ body {
 .bounce {
 transform: translateY(0.5rem); /* Move up */
 transform: translateY(-0.5rem); /* Move down */
+}
+
+.tline-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;      /* number of lines */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

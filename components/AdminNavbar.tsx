@@ -56,6 +56,9 @@ export default function AdminNavbar() {
                     <Link href="/admin/orders" className="font-semibold heading-underlined hover:text-[#07a007]" >
                         Orders
                     </Link>
+                    <Link href="/admin/faq" className="font-semibold heading-underlined hover:text-[#07a007]" >
+                        FAQ
+                    </Link>
                 </nav>
 
                 {/* Right: Admin actions */}

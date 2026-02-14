@@ -19,7 +19,7 @@ export default function Sidenav({ sidebarselect, setsidebarselect, setsidebarmod
             <div className={`${sidebarselect === 'menu' ? 'block' : 'hidden'} w-full h-full`}>
                 <ul>
                     <li><Link href="/" className="block py-3 px-4 text-base font-semibold hover:bg-gray-200">Home</Link></li>
-                    <li><Link href="/categories" className="block py-3 px-4 text-base font-semibold hover:bg-gray-200">All Categories</Link></li>
+                    <li><Link href="/collections" className="block py-3 px-4 text-base font-semibold hover:bg-gray-200">All Categories</Link></li>
                     <li><Link href="/uphaar" className="block py-3 px-4 text-base font-semibold hover:bg-gray-200">Uphaar</Link></li>
                     <li><Link href="/about" className="block py-3 px-4 text-base font-semibold hover:bg-gray-200">About Us</Link></li>
                     <li><Link href="/contact" className="block py-3 px-4 text-base font-semibold hover:bg-gray-200">Contact Us</Link></li>

@@ -8,9 +8,9 @@ export async function POST(req: Request) {
 
     const body = await req.json();
 
-    const { title,image } = body;
+    const { title,image,slug } = body;
     // console.log("Received collection data:", { title,image });
-    if (!title || !image) {
+    if (!title || !image || !slug) {
       return NextResponse.json(
         { message: "Missing required fields" },
         { status: 400 }
@@ -20,6 +20,7 @@ export async function POST(req: Request) {
     const collection = await Collection.create({
       title,
       image,
+      slug
     });
 
     return NextResponse.json(
@@ -85,7 +86,7 @@ export async function PUT(req: Request) {
     await connectDB();
 
     const body = await req.json();
-    const { id, title, image } = body;
+    const { id, title, image, slug } = body;
 
     if (!id) {
       return NextResponse.json(
@@ -100,10 +101,17 @@ export async function PUT(req: Request) {
         { status: 400 }
       );
     }
+    if (!slug) {
+      return NextResponse.json(
+        { message: "Slug is required" },
+        { status: 400 }
+      );
+    }
 
     // Build update object dynamically
-    const updateData: { title: string; image?: string } = {
+    const updateData: { title: string; image?: string; slug: string } = {
       title,
+      slug
     };
 
     // Only update image if provided

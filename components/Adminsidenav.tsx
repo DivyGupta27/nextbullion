@@ -23,6 +23,9 @@ export default function Sidecart({ open, setOpen, handleLogout }: { open: boolea
                 <Link href="/admin/orders" className="font-semibold heading-underlined hover:text-[#07a007]" >
                     Orders
                 </Link>
+                <Link href="/admin/faq" className="font-semibold heading-underlined hover:text-[#07a007]" >
+                    FAQ
+                </Link>
                 <button onClick={handleLogout} className="font-semibold heading-underlined hover:text-[#07a007]">
                     Logout
                 </button>

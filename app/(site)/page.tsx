@@ -5,6 +5,10 @@ import Instacards from "@/components/Instacards";
 import Image from "next/image";
 import Link from "next/link";
 import Marquee from "react-fast-marquee";
+import Freshners from "@/components/Freshners";
+import Delighted_Combos from "@/components/Delighted_Combos";
+import Grid from "@/components/Grid";
+import Topselling from "@/components/Topselling";
 
 
 
@@ -20,7 +24,10 @@ export default function Home() {
         <span className="mx-8">COD now available on orders above ₹300 🛒💸</span>
       </Marquee>
       <Bcard />
-      <h1 className="text-center text-4xl font-normal my-4 my-10">Dizzle Mouth Freshners</h1>
+      <Freshners/>
+      <Delighted_Combos/>
+      <Grid/>
+      <Topselling/>
       <Instacards />
     </>
   )

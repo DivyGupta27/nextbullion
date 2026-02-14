@@ -7,11 +7,13 @@ import { useRouter } from "next/navigation";
 
 type FormData = {
   title: string;
+  slug: string;
 };
 type CollectionType = {
   _id: string;
   title: string;
   image: string;
+  slug: string;
 };
 
 export default function Collection() {
@@ -29,11 +31,12 @@ export default function Collection() {
   // Edit modal states
   const [editModel, setEditModel] = useState(false);
   const [editId, setEditId] = useState<string>("");
-  const [editForm, setEditForm] = useState<string>(""); // title in edit modal
-  const [editImage, setEditImage] = useState<string>(""); // new uploaded url for edit
-  const [editPreview, setEditPreview] = useState<string>(""); // preview for edit (can be existing image url)
+  const [editForm, setEditForm] = useState<string>("");
+  const [editSlug, setEditSlug] = useState<string>("");
+  const [editImage, setEditImage] = useState<string>("");
+  const [editPreview, setEditPreview] = useState<string>(""); 
 
-  const [formData, setFormData] = useState<FormData>({ title: "" });
+  const [formData, setFormData] = useState<FormData>({ title: "",slug:"" });
 
   // Fetch collections
   const fetchCollections = async () => {
@@ -58,7 +61,9 @@ export default function Collection() {
 
   /* ---------------- Edit input change ---------------- */
   const handleEditChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setEditForm(e.target.value);
+    const { name, value } = e.target;
+    if (name === "title") setEditForm(value);
+    else if (name === "slug") setEditSlug(value);
   };
 
   /* ---------------- Image Upload for Add ---------------- */
@@ -135,6 +140,10 @@ export default function Collection() {
       toast.error("Title is required");
       return;
     }
+    if (!formData.slug) {
+      toast.error("Slug is required");
+      return;
+    }
 
     if (uploading) {
       toast.error("Please wait, image is uploading");
@@ -152,6 +161,7 @@ export default function Collection() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: formData.title,
+          slug: formData.slug,
           image: image,
         }),
       });
@@ -162,7 +172,7 @@ export default function Collection() {
       toast.success("Collection added successfully");
 
       // reset
-      setFormData({ title: "" });
+      setFormData({ title: "", slug: "" });
       setImage("");
       setPreview("");
       setcolmodel(false);
@@ -202,12 +212,14 @@ export default function Collection() {
   const updateCollection = async (id: string) => {
     if (!id) return toast.error("Missing collection id");
     if (!editForm) return toast.error("Title is required");
+    if (!editSlug) return toast.error("Slug is required");
     if (uploading) return toast.error("Please wait, image is uploading");
 
     try {
-      const payload: { id: string; title: string; image?: string } = {
+      const payload: { id: string; title: string; slug: string; image?: string } = {
         id,
         title: editForm,
+        slug: editSlug,
       };
       if (editImage) payload.image = editImage;
 
@@ -227,6 +239,7 @@ export default function Collection() {
             ? {
                 ...col,
                 title: editForm,
+                slug: editSlug,
                 image: editImage ? editImage : col.image,
               }
             : col
@@ -237,6 +250,7 @@ export default function Collection() {
       setEditModel(false);
       setEditId("");
       setEditForm("");
+      setEditSlug("");
       setEditImage("");
       setEditPreview("");
     } catch (error) {
@@ -249,6 +263,7 @@ export default function Collection() {
   const openEditModal = (collection: CollectionType) => {
     setEditId(collection._id);
     setEditForm(collection.title);
+    setEditSlug(collection.slug);
     setEditPreview(collection.image); // show current image in preview
     setEditImage(""); // no new image yet
     setEditModel(true);
@@ -265,7 +280,7 @@ export default function Collection() {
 
         <button
           onClick={() => setcolmodel(true)}
-          className="bg-green-600 text-white px-6 py-3 rounded-xl hover:bg-green-700 transition font-semibold shadow"
+          className="bg-green-600 text-white px-6 py-3 rounded-xl hover:bg-green-700 cursor-pointer transition font-semibold shadow"
         >
           Add collection
         </button>
@@ -333,6 +348,14 @@ export default function Collection() {
                 placeholder="Collection Name"
                 className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-green-500"
               />
+              <input
+                type="text"
+                name="slug"
+                value={formData.slug}
+                onChange={handleChange}
+                placeholder="Collection Slug"
+                className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-green-500"
+              />
 
               <input type="file" accept="image/*" onChange={handleImages} className="w-full p-3 border rounded-lg" />
 
@@ -377,10 +400,19 @@ export default function Collection() {
 
           <input
             type="text"
+            name="title"
             placeholder="Edit Collection Name"
             onChange={handleEditChange}
             className="w-full p-2 border rounded mt-4"
             value={editForm}
+          />
+          <input
+            type="text"
+            name="slug"
+            placeholder="Edit Collection Slug"
+            onChange={handleEditChange}
+            className="w-full p-2 border rounded mt-4"
+            value={editSlug}
           />
 
           <div className="mt-3">
