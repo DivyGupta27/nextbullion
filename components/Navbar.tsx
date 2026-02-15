@@ -17,6 +17,9 @@ export default function Navbar() {
     const [loginmodal, setloginmodal] = useState(false);
     const [relog, setrelog] = useState('login');
     const [searchmodal, setsearchmodal] = useState(false);
+    const [searchValue, setSearchValue] = useState("");
+    const searchInputRef = useRef<HTMLInputElement | null>(null);
+    const [products, setProducts] = useState<any[]>([]);
     const [dropdownmodal, setdropdownmodal] = useState(false);
     const dropdownRef = useRef<HTMLDivElement | null>(null);
     const [sidebarmodel, setsidebarmodel] = useState(false);
@@ -32,6 +35,15 @@ export default function Navbar() {
             setloginmodal(true);
         }
     }, [ismodel]);
+
+    useEffect(() => {
+        if (searchmodal && products.length === 0) {
+            fetch('/api/product/getproduct')
+                .then(r => r.json())
+                .then(d => { if (d?.products) setProducts(d.products); })
+                .catch(e => console.error(e));
+        }
+    }, [searchmodal]);
 
     useEffect(() => {
         function handleClickOutside(e: MouseEvent) {
@@ -71,7 +83,7 @@ export default function Navbar() {
                     </nav>
 
                     <div className="flex items-center gap-4">
-                        <div onClick={() => setsearchmodal(true)} className="text-lg md:text-xl cursor-pointer">
+                        <div onClick={() => { setsearchmodal(true); setTimeout(() => searchInputRef.current?.focus(), 50); }} className="text-lg md:text-xl cursor-pointer">
                             <i className="fa-solid fa-magnifying-glass"></i>
                         </div>
                         <div onClick={() => { localStorage.getItem('token') ? router.push("/account") : setloginmodal(true) }} className="text-lg md:text-xl hidden md:flex">
@@ -106,8 +118,6 @@ export default function Navbar() {
                             />
                         </div>
 
-                        {/* Content */}
-                        {/* if(session.) */}
                         <div className={`${relog === 'login' ? 'mt-2' : 'mt-2 hidden'}`}>
                             <Login setrelog={setrelog} setloginmodal={setloginmodal} />
 
@@ -126,12 +136,36 @@ export default function Navbar() {
                         Start typing and hit Enter
                     </h1>
 
-                    <input
-                        type="text"
-                        placeholder="Search anything"
-                        className="w-full px-4 py-3  outline-none border-b border-gray-300"
-                        autoFocus
-                    />
+                    <div className="w-full max-w-3xl">
+                        <input
+                            ref={searchInputRef}
+                            value={searchValue}
+                            onChange={(e) => setSearchValue(e.target.value)}
+                            type="text"
+                            placeholder="Search anything"
+                            className="w-full px-4 py-3  outline-none border-b border-gray-300"
+                            autoFocus
+                        />
+
+                        {/* live results */}
+                        {searchValue.trim() !== '' && (
+                            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 bg-white gap-5 max-h-80 overflow-auto ">
+                                {products.filter(p => p.title.toLowerCase().includes(searchValue.toLowerCase())).slice(0, 8).map(p => (
+                                    <Link key={p._id} href={`/products/${p.slug}`} className="flex items-center gap-4 p-3 hover:bg-gray-50 border-b border-gray-200">
+                                        <img src={p.images?.[0] || '/assets/product-placeholder.png'} alt={p.title} className="w-12 h-12 object-cover rounded" />
+                                        <div className="flex-1">
+                                            <div className="font-medium">{p.title}</div>
+                                            <div className="text-sm text-gray-700">₹{(p.wap?.[0]?.price || 0).toFixed(2)}</div>
+                                        </div>
+                                    </Link>
+                                ))}
+                                {products.filter(p => p.title.toLowerCase().includes(searchValue.toLowerCase())).length === 0 && (
+                                    <div className="p-4 text-sm text-gray-500">No products found</div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+ 
                     <div onClick={() => setsearchmodal(false)} className="absolute top-4 right-6 text-xl cursor-pointer " ><i className="fa-solid fa-x hover:text-green-400 text-black"></i></div>
                 </div>
             </div>

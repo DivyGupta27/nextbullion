@@ -1,25 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import decodeToken from "../functions/decode";
+import { toast, ToastContainer } from "react-toastify";
+import 'react-toastify/dist/ReactToastify.css';
 
-
-const mockProduct = {
-  id: "p1",
-  title: "Bullion Supari Chura",
-  weight: "200g",
-  price: 90,
-  discountPrice: 81,
-  image: "/assets/product-placeholder.png", 
-  saving: 9,
-};
 type User = {
   id: string;
   email: string;
   role: string;
 };
+
+type CartItem = {
+  _id: string;
+  user_id: string;
+  email: string;
+  product_id: string;
+  title: string;
+  price: number;
+  quantity: number;
+  weight: string;
+  image: string;
+};
+
 export default function Checkout() {
+  const [userData, setUserData] = useState<User | null>(null);
   const [country, setCountry] = useState("India");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -30,53 +36,186 @@ export default function Checkout() {
   const [pin, setPin] = useState("");
   const [phone, setPhone] = useState("");
   const [useDifferentBilling, setUseDifferentBilling] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<"phonepe" | "cod">(
-    "phonepe"
+  const [paymentMethod, setPaymentMethod] = useState<"razorpay" | "cod">(
+    "razorpay"
   );
   const [coupon, setCoupon] = useState("");
   const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
   const [isPaying, setIsPaying] = useState(false);
-    const [userData, setUserData] = useState<User | null>(null);
-  
-      useEffect(() => {
-          const data = decodeToken();
-          setUserData(data);
-      }, []);
+ 
+  const [items, setItems] = useState<CartItem[]>([]);
 
-  const subtotal = mockProduct.discountPrice;
-  const shipping = 0; // compute based on address
+  useEffect(() => {
+    const data = decodeToken();
+    setUserData(data);
+  }, []);
+
+  useEffect(() => {
+    if (!userData) return;
+    fetch(`/api/cart?user_id=${userData.id}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.usercart) setItems(d.usercart);
+      })
+      .catch((e) => console.error(e));
+    fetch(`/api/users?id=${userData.id}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.user) {
+          const u = d.user as any;
+          if (u.firstName) setFirstName(u.firstName);
+          if (u.lastName) setLastName(u.lastName);
+          if (u.address) setAddress(u.address);
+          if (u.apt) setApt(u.apt);
+          if (u.city) setCity(u.city);
+          if (u.state) setStateName(u.state);
+          if (u.pin) setPin(u.pin);
+          if (u.phone) setPhone(u.phone);
+          if (u.country) setCountry(u.country);
+        }
+      })
+      .catch((e) => console.error(e));
+  }, [userData]);
+console.log("first this is user token",userData)
+  const subtotal = items.reduce((s, it) => s + it.price * (it.quantity || 1), 0);
+  const shipping = 0;
   const total = subtotal + shipping;
-// console.log('this is userdata',userData)
+
   function applyCoupon() {
     setIsApplyingCoupon(true);
     setTimeout(() => {
-      // mock: accept any coupon with "SAVE"
       if (coupon.trim().toUpperCase().includes("SAVE")) {
-        // in real app, compute discount server-side
-        // here we simply show a toast style alert
-        alert("Coupon applied!");
+        toast.success("Coupon applied!");
       } else {
-        alert("Invalid coupon");
+        toast.error("Invalid coupon");
       }
       setIsApplyingCoupon(false);
     }, 750);
   }
 
+  async function saveBillingToUser(userId: string) {
+    try {
+      await fetch(`/api/users`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: userId,
+          firstName,
+          lastName,
+          phone,
+          country,
+          address,
+          apt,
+          city,
+          state: stateName,
+          pin,
+        }),
+      });
+    } catch (err) {
+      console.error("Failed to save billing info", err);
+    }
+  }
+
   async function handlePayNow() {
-    // validation
+    if (!userData) return toast.error("Please login to proceed");
     if (!firstName || !address || !city || !pin) {
-      alert("Please fill required shipping fields");
+      toast.error("Please fill required shipping fields");
       return;
     }
+
     setIsPaying(true);
 
+    const shippingAddress = {
+      firstName,
+      lastName,
+      country,
+      address,
+      apt,
+      city,
+      state: stateName,
+      pin,
+      phone,
+    };
+
     try {
-      // TODO: send to your API to create order / invoke payment sdk
-      await new Promise((r) => setTimeout(r, 1000));
-      alert("Proceeding to payment (demo)");
-    } catch (err) {
+      await saveBillingToUser(userData.id);
+
+      const res = await fetch(`/api/order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: userData.id,
+          email: userData.email,
+          items,
+          shippingAddress,
+          total,
+          paymentMethod,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data?.message || "Order creation failed");
+
+      // If razorpay, open checkout
+      if (data.razorpayOrder) {
+        // load script
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        document.body.appendChild(script);
+        script.onload = () => {
+          const options: any = {
+            key: data.key_id,
+            amount: data.razorpayOrder.amount,
+            currency: data.razorpayOrder.currency,
+            name: "Bullion",
+            description: "Order Payment",
+            order_id: data.razorpayOrder.id,
+            handler: async function (response: any) {
+              try {
+                const verifyRes = await fetch(`/api/order`, {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_signature: response.razorpay_signature,
+                    orderId: data.order._id,
+                  }),
+                });
+
+                const verifyData = await verifyRes.json();
+                if (!verifyRes.ok) throw new Error(verifyData?.message || "Verification failed");
+                toast.success("Payment successful");
+                // notify other components (Sidecart) to refresh
+                window.dispatchEvent(new Event('cartUpdated'));
+                // redirect to orders or show confirmation
+                window.location.href = "/";
+              } catch (err) {
+                console.error(err);
+                toast.error("Payment verification failed");
+              }
+            },
+            prefill: {
+              name: firstName + (lastName ? " " + lastName : ""),
+              email: userData.email,
+              contact: phone,
+            },
+          };
+
+          // @ts-ignore
+          const rzp = new window.Razorpay(options);
+          rzp.open();
+        };
+      } else {
+        toast.success("Order created. Please complete payment on delivery if COD.");
+        // notify other components to refresh cart
+        window.dispatchEvent(new Event('cartUpdated'));
+        window.location.href = "/";
+      }
+    } catch (err: any) {
       console.error(err);
-      alert("Payment failed");
+      toast.error(err.message || "Payment failed");
     } finally {
       setIsPaying(false);
     }
@@ -151,13 +290,13 @@ export default function Checkout() {
 
             <div className="space-y-3">
               <label
-                className={`flex items-start gap-3 p-3 rounded-md border ${paymentMethod === "phonepe" ? "border-blue-400 bg-blue-50" : "border-gray-200"} cursor-pointer`}
-                onClick={() => setPaymentMethod("phonepe")}
+                className={`flex items-start gap-3 p-3 rounded-md border ${paymentMethod === "razorpay" ? "border-blue-400 bg-blue-50" : "border-gray-200"} cursor-pointer`}
+                onClick={() => setPaymentMethod("razorpay")}
               >
-                <input type="radio" name="payment" checked={paymentMethod === "phonepe"} readOnly className="mt-1" />
+                <input type="radio" name="payment" checked={paymentMethod === "razorpay"} readOnly className="mt-1" />
                 <div className="flex-1">
-                  <div className="font-medium">PhonePe Payment Gateway (UPI, Cards & NetBanking)</div>
-                  <div className="text-sm text-gray-500 mt-1">You'll be redirected to PhonePe Payment Gateway to complete your purchase.</div>
+                  <div className="font-medium">Razorpay (UPI, Cards & NetBanking)</div>
+                  <div className="text-sm text-gray-500 mt-1">You'll be redirected to Razorpay to complete your purchase.</div>
                 </div>
               </label>
 
@@ -221,25 +360,30 @@ export default function Checkout() {
         {/* RIGHT: order summary */}
         <aside className="space-y-6">
           <div className="bg-white p-6 rounded-md border md:sticky md:top-6">
-            {/* Product row */}
-            <div className="flex items-start gap-4 border-b pb-4">
-              <div className="w-16 h-16 rounded-md bg-gray-100 flex items-center justify-center overflow-hidden">
-                {/* Replace img with Next/Image in Next.js; using <img> for demo */}
-                <img src={mockProduct.image} alt={mockProduct.title} className="w-full h-full object-cover" />
-              </div>
-
-              <div className="flex-1">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="font-medium">{mockProduct.title}</div>
-                    <div className="text-xs text-gray-500">{mockProduct.weight}</div>
-                    <div className="text-xs text-gray-400">AUTO10 (-₹{mockProduct.saving})</div>
+            {/* Product rows from cart */}
+            {items.length === 0 ? (
+              <div className="text-sm text-gray-500">Your cart is empty.</div>
+            ) : (
+              <div className="space-y-4 border-b pb-4">
+                {items.map((it) => (
+                  <div key={it._id} className="flex items-start gap-4">
+                    <div className="w-16 h-16 rounded-md bg-gray-100 flex items-center justify-center overflow-hidden">
+                      <img src={it.image || '/assets/product-placeholder.png'} alt={it.title} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="font-medium">{it.title}</div>
+                          <div className="text-xs text-gray-500">{it.weight}</div>
+                          <div className="text-xs text-gray-400">Qty: {it.quantity}</div>
+                        </div>
+                        <div className="text-sm font-medium">₹{(it.price * (it.quantity || 1)).toFixed(2)}</div>
+                      </div>
+                    </div>
                   </div>
-
-                  <div className="text-sm font-medium">₹{mockProduct.discountPrice.toFixed(2)}</div>
-                </div>
+                ))}
               </div>
-            </div>
+            )}
 
             {/* Discount code */}
             <div className="mt-4 flex gap-3">
@@ -279,7 +423,7 @@ export default function Checkout() {
 
               <div className="mt-3 flex items-center gap-2 text-sm text-gray-600">
                 <svg className="w-4 h-4 text-gray-600" viewBox="0 0 24 24" fill="none"><path d="M5 12h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
-                <span>TOTAL SAVINGS ₹{mockProduct.saving}.00</span>
+                <span>TOTAL SAVINGS ₹0.00</span>
               </div>
             </div>
           </div>
@@ -302,6 +446,7 @@ export default function Checkout() {
           </div>
         </aside>
       </main>
+      <ToastContainer position="top-right" autoClose={3000} />
     </div>
   );
 }

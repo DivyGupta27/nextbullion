@@ -5,6 +5,7 @@ import decodeToken from "../app/functions/decode";
 import { toast } from "react-toastify";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 export default function Sidecart({ open, setOpen,UserCart,setUserCart }: { open: boolean, setOpen: (open: boolean) => void,  UserCart: any[],
   setUserCart: React.Dispatch<React.SetStateAction<any[]>>; }) {
     const [UserData, setUserData] = useState<any>(null);
@@ -148,7 +149,7 @@ export default function Sidecart({ open, setOpen,UserCart,setUserCart }: { open:
                 </div>
                 <div className="flex w-full">
                     <h1 className="px-10 py-5 bg-gray-800 text-white cursor-pointer text-sm w-full hover:bg-green-700" onClick={() => { Router.push(`/cart`) }}>VIEW CART</h1>
-                    <h1 className="px-10 py-5 bg-black text-white cursor-pointer text-sm w-full hover:bg-green-700">CHECK OUT</h1>
+                    <Link href="/checkout" className="px-10 py-5 bg-black text-white cursor-pointer text-sm w-full hover:bg-green-700">CHECK OUT</Link>
                 </div>
             </div>
         </div>

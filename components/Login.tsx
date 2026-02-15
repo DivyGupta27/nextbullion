@@ -55,10 +55,10 @@ export default function Login({
         throw new Error(data.message);
       }
       localStorage.setItem("token", data.token);
-      if (data.user && data.user.role === "user") {
-        router.push("/account");
-      }else{
+      if (data.user && data.user.role === "admin") {
         router.push("/admin");
+      }else{
+        router.push("/");
       }
       toast.success("Logged in successfully!");
       setFormData({ email: "", password: "" });

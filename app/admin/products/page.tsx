@@ -97,7 +97,7 @@ export default function AdminProducts() {
         setProducts((prev) => prev.filter((p) => p._id !== deleteId));
         setDeleteId(null); // close modal
       } else {
-        alert(data.message || "Delete failed");
+        toast.error(data.message || "Delete failed");
       }
     } catch (error) {
       console.error(error);
@@ -129,7 +129,7 @@ export default function AdminProducts() {
         setEditProduct(null);
       } else {
         toast.error(data.message || "Update failed");
-        alert(data.message || "Update failed");
+        console.log(data.message || "Update failed");
       }
     } catch (error) {
       console.error(error);
