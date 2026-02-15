@@ -1,5 +1,4 @@
 "use client";
-
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import "slick-carousel/slick/slick.css";
@@ -27,21 +26,21 @@ export default function Carousel() {
   };
 
   return (
-    <div className="relative w-full h-[35vh] sm:h-[45vh] md:h-[70vh] lg:h-[85vh] overflow-hidden">
+    <div className="relative w-full h-[75vh] sm:h-[45vh] md:h-[100vh] lg:h-[85vh] overflow-hidden">
       
-      <div className=" md:absolute top-0 left-0 z-50 w-full">
+      <div className="md:absolute top-0 left-0 z-50 w-full">
         <Navbar />
       </div>
-
+      
       <Slider {...settings}>
         {images.map((src, index) => (
-          <div key={index} className="relative w-full h-[35vh] sm:h-[45vh] md:h-[70vh] lg:h-[85vh]">
+          <div key={index} className="relative w-full h-[50vh] sm:h-[45vh] md:h-[70vh] lg:h-[85vh]">
             <Image
               src={src}
               alt={`Slide ${index + 1}`}
               fill
               priority={index === 0}
-              className="object-fit"
+              className="object-cover"
               sizes="100vw"
             />
           </div>

@@ -8,7 +8,7 @@ export async function PUT(req: Request) {
 
     const body = await req.json();
 
-    const { _id, title, category, description, wap, images, isActive } = body;
+    const { _id, title,slug, category, description, wap, images, isActive } = body;
 
     if (!_id) {
       return NextResponse.json(
@@ -21,6 +21,7 @@ export async function PUT(req: Request) {
       _id,
       {
         title,
+        slug,
         category,
         description,
         wap,

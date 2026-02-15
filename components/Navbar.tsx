@@ -1,25 +1,54 @@
 'use client'
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Register from "./Register";
 import Login from "./Login";
 import Sidenav from "./Sidenav";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Sidecart from "./Sidecart";
+import Tabs from "./Tabs";
 // import { ChangeEvent, FormEvent } from "react";
 // import { toast } from "react-toastify";
 
 export default function Navbar() {
-// console.log('this is session',localStorage.getItem('token'));
+
+    // console.log('this is session',localStorage.getItem('token'));
     const [loginmodal, setloginmodal] = useState(false);
     const [relog, setrelog] = useState('login');
     const [searchmodal, setsearchmodal] = useState(false);
     const [dropdownmodal, setdropdownmodal] = useState(false);
+    const dropdownRef = useRef<HTMLDivElement | null>(null);
     const [sidebarmodel, setsidebarmodel] = useState(false);
     const [sidebarselect, setsidebarselect] = useState('menu');
     const [open, setOpen] = useState(false);
+    const [UserCart, setUserCart] = useState<any[]>([]);
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const ismodel = searchParams.get("login_model")
+
+    useEffect(() => {
+        if (ismodel === "true") {
+            setloginmodal(true);
+        }
+    }, [ismodel]);
+
+    useEffect(() => {
+        function handleClickOutside(e: MouseEvent) {
+            if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+                setdropdownmodal(false);
+            }
+        }
+        function handleEsc(e: KeyboardEvent) {
+            if (e.key === 'Escape') setdropdownmodal(false);
+        }
+        document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('keydown', handleEsc);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleEsc);
+        };
+    }, []);
     return (
         <>
             <div className="z-50 w-full border-b border-white/10 py-[24px]">
@@ -35,7 +64,7 @@ export default function Navbar() {
 
                     <nav className="hidden md:flex items-center gap-12 justify-center">
                         <Link href="/" className="text-lg md:text-lg font-semibold heading-underlined transition-transform duration-500 ease-in-out hover:scale-105 hover:text-[#07a007]">Home</Link>
-                        <Link onMouseOver={() => setdropdownmodal(true)} onMouseLeave={() => setdropdownmodal(false)} href="/collections" className=" text-lg md:text-lg font-semibold heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">All Categories</Link>
+                        <Link href="/collections" onMouseEnter={() => setdropdownmodal(true)} className=" text-lg md:text-lg font-semibold heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]" aria-haspopup="true" aria-expanded={dropdownmodal}>All Categories</Link>
                         <Link href="/collections/uphaar" className="font-semibold text-lg md:text-lg heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">Uphaar</Link>
                         <Link href="/aboutus" className="font-semibold text-xl md:text-lg heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">About Us</Link>
                         <Link href="/contact" className="font-semibold text-xl md:text-lg heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">Contact Us</Link>
@@ -45,11 +74,20 @@ export default function Navbar() {
                         <div onClick={() => setsearchmodal(true)} className="text-lg md:text-xl cursor-pointer">
                             <i className="fa-solid fa-magnifying-glass"></i>
                         </div>
-                        <div onClick={() => {localStorage.getItem('token')?router.push("/account"):setloginmodal(true)}} className="text-lg md:text-xl">
+                        <div onClick={() => { localStorage.getItem('token') ? router.push("/account") : setloginmodal(true) }} className="text-lg md:text-xl hidden md:flex">
                             <i className="fa-solid fa-user"></i>
                         </div>
-                        <div onClick={()=>setOpen(true)} className="text-lg md:text-xl cursor-pointer">
+                        <div onClick={() => setOpen(true)} className="text-lg md:text-xl cursor-pointer relative">
                             <i className="fa-solid fa-bag-shopping"></i>
+                            {UserCart?.length > 0 && (
+                                <div className="absolute -top-1 -right-1">
+                                    <span className="relative flex size-3">
+                                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75"></span>
+                                        <span className="relative inline-flex size-3 rounded-full bg-green-500"></span>
+                                    </span>
+                                </div>
+                            )}
+
                         </div>
                     </div>
                 </div>
@@ -97,7 +135,7 @@ export default function Navbar() {
                     <div onClick={() => setsearchmodal(false)} className="absolute top-4 right-6 text-xl cursor-pointer " ><i className="fa-solid fa-x hover:text-green-400 text-black"></i></div>
                 </div>
             </div>
-            <div className={`h-[100vh] absolute inset-0 mt-25 z-50 bg-white flex items-center justify-center transition-all duration-500  ${dropdownmodal ? 'block' : 'hidden'}`} onMouseLeave={() => setdropdownmodal(false)} onMouseOver={() => setdropdownmodal(true)}>
+            <div ref={dropdownRef} className={`h-[100vh] absolute inset-0 mt-25 z-50 bg-white flex items-center justify-center transition-all duration-500  ${dropdownmodal ? 'block' : 'hidden'}`}>
                 {/* sdhfishigfhsi */}
 
                 <div className="container mx-auto  h-full flex mt-20 justify-center">
@@ -105,38 +143,38 @@ export default function Navbar() {
                         <div>
                             <h3 className="text-lg font-semibold mb-4 heading-underline">Mukhwas</h3>
                             <ul className="space-y-2">
-                                <li><Link href="/about" className="hover:text-green-500">Natural Mukhwas</Link></li>
-                                <li><Link href="/termsofservice" className="hover:text-green-500">Silver Coated Products</Link></li>
-                                <li><Link href="/customercare" className="hover:text-green-500">Dehydrated Fruits</Link></li>
-                                <li><Link href="/faq" className="hover:text-green-500">Jelly & Candy</Link></li>
-                                <li><Link href="/faq" className="hover:text-green-500">Jelly & Candy</Link></li>
-                                <li><Link href="/faq" className="hover:text-green-500">Khatta Churan</Link></li>
-                                <li><Link href="/faq" className="hover:text-green-500">Khatta Mitha Churan</Link></li>
-                                <li><Link href="/faq" className="hover:text-green-500">Sonff</Link></li>
-                                <li><Link href="/faq" className="hover:text-green-500">Chhuara Products</Link></li>
-                                <li><Link href="/faq" className="hover:text-green-500">Sweet Candy</Link></li>
+                                <li><Link href="/collections/natural-mukhwas" className="hover:text-green-500">Natural Mukhwas</Link></li>
+                                <li><Link href="/collections/silver-coated-products" className="hover:text-green-500">Silver Coated Products</Link></li>
+                                <li><Link href="/collections/dehydrated-fruits" className="hover:text-green-500">Dehydrated Fruits</Link></li>
+                                <li><Link href="/collections/jelly-candy" className="hover:text-green-500">Jelly & Candy</Link></li>
+                                <li><Link href="/collections/seeds" className="hover:text-green-500">Jelly & Candy</Link></li>
+                                <li><Link href="/collections/khatta-churan" className="hover:text-green-500">Khatta Churan</Link></li>
+                                <li><Link href="/collections/khatta-mitha-churan" className="hover:text-green-500">Khatta Mitha Churan</Link></li>
+                                <li><Link href="/collections/saunf" className="hover:text-green-500">Sonff</Link></li>
+                                <li><Link href="/collections/chhuara-products" className="hover:text-green-500">Chhuara Products</Link></li>
+                                <li><Link href="/collections/sweet-candy" className="hover:text-green-500">Sweet Candy</Link></li>
                             </ul>
                         </div>
                         <div>
                             <h3 className="text-lg font-semibold mb-4 heading-underline">Mixtures</h3>
                             <ul className="space-y-2">
-                                <li><Link href="/returnrefund" className="hover:text-green-500">Sonff & Supari Mixtures</Link></li>
-                                <li><Link href="/cancellation" className="hover:text-green-500">Sonff Mixtures (Non Supari)</Link></li>
-                                <li><Link href="/privacypolicy" className="hover:text-green-500">Pan & Gulkand Mixtures</Link></li>
+                                <li><Link href="/collections/sonff-supari-mixtures" className="hover:text-green-500">Sonff & Supari Mixtures</Link></li>
+                                <li><Link href="/collections/sonff-mixtures-non-supari" className="hover:text-green-500">Sonff Mixtures (Non Supari)</Link></li>
+                                <li><Link href="/collections/pan-gulkand-mixtures" className="hover:text-green-500">Pan & Gulkand Mixtures</Link></li>
                             </ul>
                         </div>
                         <div>
                             <h3 className="text-lg font-semibold mb-4 heading-underline">Supari</h3>
                             <ul className="space-y-2">
-                                <li><Link href="/naturalmukhwas" className="hover:text-green-500">Chikni Supari</Link></li>
-                                <li><Link href="/silvercoatedproducts" className="hover:text-green-500">Seki & Cutting Supari</Link></li>
+                                <li><Link href="/collections/chikini-supari" className="hover:text-green-500">Chikni Supari</Link></li>
+                                <li><Link href="/collections/seki-cutting-supari" className="hover:text-green-500">Seki & Cutting Supari</Link></li>
                             </ul>
                         </div>
                         <div>
                             <h3 className="text-lg font-semibold mb-4 heading-underline">Gift Pack</h3>
                             <div className="flex space-x-4">
                                 <ul className="space-y-2">
-                                    <li><Link href="/" className="hover:text-green-500">Uphaar</Link></li>
+                                    <li><Link href="/collections/uphaar" className="hover:text-green-500">Uphaar</Link></li>
                                 </ul>
                             </div>
                         </div>
@@ -147,7 +185,9 @@ export default function Navbar() {
             <div className={`fixed inset-0 z-50 bg-gray-400/90  ${sidebarmodel ? 'block' : 'hidden'}`}>
                 <Sidenav sidebarselect={sidebarselect} setsidebarselect={setsidebarselect} setsidebarmodel={setsidebarmodel} />
             </div>
-            <Sidecart open={open} setOpen={setOpen} />
+            <Sidecart open={open} setOpen={setOpen} UserCart={UserCart} setUserCart={setUserCart} />
+            {/* <Tabs/> */}
+
         </>
     )
 }

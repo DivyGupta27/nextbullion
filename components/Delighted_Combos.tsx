@@ -53,6 +53,7 @@ export default function Freshners() {
                                                 alt={product.title}
                                                 fill
                                                 className="object-contain"
+                                                onClick={() => { Router.push(`/products/${product.slug}`) }}
                                             />
                                         </div>
                                         <h2 className="text-md mt-4 font-medium text-center">

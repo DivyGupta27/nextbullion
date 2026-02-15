@@ -6,18 +6,31 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, use, useState } from "react";
-
+import Cartmodel from "@/components/Cartmodel";
+const options = [
+    {title:"Featured",slug:''},
+    {title:"Best Selling",slug:'best_selling'},
+    {title:"Alphabetically, A-Z",slug:'a_to_z'},
+    {title:"Alphabetically, Z-A",slug:'z_to_a'},
+    {title:"Price, low to high",slug:'low_to_high'},
+    {title:"Price, high to low",slug:'high_to_low'},
+    {title:"Date, new to old",slug:'new_to_old'},
+    {title:"Date, old to new",slug:'old_to_new'},
+];
 export default function CollectionsName({
     params,
 }: {
     params: Promise<{ collectionsname: string }>
 }) {
+    const [selected, setSelected] = useState("Featured");
+    const [open, setOpen] = useState(false);
     const [showGrid, setShowGrid] = useState(false);
     const [myGrid, setMyGrid] = useState(4);
     const [myFilter, setMyFilter] = useState(true);
     const [products, setProducts] = useState<any[]>([]);
     const [collection, setCollection] = useState<any>(null);
     const [selectedWeights, setSelectedWeights] = useState<string[]>([]);
+    const [productsCartModel, setProductsCartModel] = useState<any | null>(null);
     const { collectionsname } = use(params);
     const weightOptions = ["50g", "100g", "150g", "200g", "350g", "500g"];
     const layout = [2, 3, 4]
@@ -64,6 +77,13 @@ export default function CollectionsName({
 
         router.push(`?${params.toString()}`);
     };
+    const sortBy = (sortby: string) => {
+        const params = new URLSearchParams(searchParams.toString());
+
+        params.set("sory_by", sortby.toString());
+
+        router.push(`?${params.toString()}`);
+    };
 
     const toggleWeight = (weight: string) => {
         const params = new URLSearchParams(searchParams.toString());
@@ -84,8 +104,8 @@ export default function CollectionsName({
             <Navbar />
             {/* <h1>Details about collection: {collectionsname}</h1> */}
             <div className="w-full h-80 relative">
-                <Image src={collection?.image || "/default-image.jpg"} alt={collectionsname} width={1000} height={400} className="w-full h-full object-cover " />
-                <div className="w-full bg-black/20 z-500 h-80 absolute bottom-0  flex justify-center items-center">
+                <Image src={collection?.image || "/assets/Bullion_Offer_01_collection.webp"} alt={collectionsname} width={1000} height={400} className="w-full h-full object-cover " />
+                <div className="w-full bg-black/20 z-10 h-80 absolute bottom-0  flex justify-center items-center">
                     <div className="flex flex-col items-center">
                         <h1 className="text-white text-4xl font-bold capitalize">{collectionsname}</h1>
                         <p className="text-white text-m capitalize"><Link href="/">Home</Link>{' > '}{collectionsname}</p>
@@ -114,17 +134,26 @@ export default function CollectionsName({
                         <h1 className="capitalize whitespace-nowrap border-l-3 pl-3 py-1">Weigth Option</h1>
                         <div className="flex-1 h-[1px] bg-gray-300"></div>
                     </div>
-                    <div className="space-y-3 mt-5 text-base font-medium cursor-pointer">
-                        <div className="flex items-center gap-3 flex-wrap">
-                            {weightOptions.map((weight, index) => (
+                    <div className="mt-5 text-base font-medium flex flex-wrap gap-3">
+                        {weightOptions.map((weightOption, index) => {
+                            const isSelected = selectedWeights?.includes(weightOption);
+
+                            return (
                                 <span
                                     key={index}
-                                    className="px-3 py-2 border-[1.3px] text-sm font-bold hover:bg-green-600 hover:text-white transition cursor-pointer">
-                                    {weight}
+                                    onClick={() => toggleWeight(weightOption)}
+                                    className={`px-4 py-2 border-[1.3px] text-sm font-bold transition cursor-pointer
+                                        ${isSelected
+                                            ? "bg-green-600 text-white border-green-600"
+                                            : "border-gray-900 hover:bg-green-600 hover:text-white hover:border-green-600"
+                                        }`}
+                                >
+                                    {weightOption}
                                 </span>
-                            ))}
-                        </div>
+                            );
+                        })}
                     </div>
+
                     <div className="mt-5">
                         <h2 className="capitalize whitespace-nowrap border-l-3 pl-3 py-1">Price Filter</h2>
                         <div className="text-base font-medium space-y-2 mt-2 cursor-pointer">
@@ -135,7 +164,7 @@ export default function CollectionsName({
                     </div>
                 </div>
                 <div className="w-full mt-5">
-                    <div className="flex justify-between gap-5 flex-1 px-2">
+                    <div className="flex justify-between flex-1 px-2">
                         <div className="flex items-center h-10 justify-between mb-5">
                             <h1 className="flex items-center gap-2 border  hover:bg-[#28a745] hover:text-white px-4 py-2" onClick={() => { setMyFilter(!myFilter) }}><i className="fa-solid fa-filter"></i><p className="font-medium ">FILTER</p></h1>
                         </div>
@@ -150,31 +179,59 @@ export default function CollectionsName({
                                 </div>
                                 <div className="flex items-center justify-center border px-2 py-2 hidden md:block" onClick={() => setShowGrid(!showGrid)}><i className="fa-solid fa-grip-vertical"></i></div>
                             </div>
-                            <div className="flex items-center h-10 justify-between border w-40 px-4 py-2">
-                                <div className="font-medium"><p>Best Selling</p></div>
-                                <i className="fa-solid fa-chevron-down"></i>
+                            <div className="flex items-center h-10 justify-between border px-4 py-2 relative">
+                                <button
+                                    onClick={() => setOpen(!open)}
+                                    className="w-full flex items-center justify-between px-2 py-1 bg-white"
+                                >
+                                    <span className="text-lg font-medium truncate">{selected}</span>
+                                    <i className={`transition-transform duration-300 fa-solid fa-chevron-down ${open ? "rotate-180" : ""}`}></i>
+                                </button>
+
+                                {open && (
+                                    <div className="absolute left-0 top-full  w-full border border-gray-200 bg-white shadow-md z-50">
+                                        {options.map((option, index) => (
+                                            <div  key={index} onClick={() => { setSelected(option.title); setOpen(false);sortBy(option.slug)}}
+                                                className={`px-4 py-1 cursor-pointer text-sm transition ${selected === option.title ? "bg-[#6c757d] text-white" : "hover:bg-[#6c757d] hover:text-white"}`}>
+                                                {option.title}
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
-                        <div >
-                        <Filter weightOptions={weightOptions} myFilter={myFilter} selectedWeights={selectedWeights} onToggleWeight={toggleWeight} />
+                    <div >
+                        <Filter weightOptions={weightOptions} myFilter={myFilter} selectedWeights={selectedWeights} onToggleWeight={toggleWeight} handlePriceFilter={handlePriceFilter} />
                     </div>
-                    <div className={"relative  transform transition-transform duration-300 ease-in-out bg-white " + (myFilter ? "md:-translate-y-80 -translate-y-120" : "translate-y-0")}>
-                        {products.length > 0 ? products.map((product: any) => (
-                            <div key={product._id} className={"p-4 " + (myGrid === 4 ? "w-1/4" : myGrid === 3 ? "w-1/3" : "w-1/2") + " inline-block align-top "}>
-                                <div className="p-4 rounded-lg hover:shadow-lg transition flex items-center justify-center flex-col">
-                                    <div className="relative w-full h-48 overflow-hidden">
-                                        <Image src={product.images[0] || "https://th.bing.com/th/id/OIP.AnOD3O01ip6odDpRlksFCgAAAA?w=206&h=180&c=7&r=0&o=7&dpr=1.9&pid=1.7&rm=3"} alt={product.title} fill className="object-cover" />
+                    <div className={"relative transform transition-transform duration-300 ease-in-out bg-white " + (myFilter ? "md:-translate-y-80" : "translate-y-0")}>
+                        {products.length > 0 ? (
+                            <div className={`grid gap-4 p-4 ${myGrid === 4 ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" : myGrid === 3 ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3" : "grid-cols-1 sm:grid-cols-2"}`}>
+                                {products.map((product: any) => (
+                                    <div key={product._id} className="bg-white p-4 rounded-lg hover:shadow-lg transition flex flex-col">
+                                        <div className="relative w-full h-44 md:h-48 overflow-hidden cursor-pointer" onClick={() => router.push(`${collectionsname}/products/${product.slug}`)}>
+                                            <Image src={product.images[0] || "https://via.placeholder.com/300"} alt={product.title} fill className="object-cover" />
+                                        </div>
+                                        <h2 className="text-sm md:text-base mt-3" style={{ fontWeight: 550 }}>{product.title}</h2>
+                                        <p className="text-green-600 font-bold mt-2">₹{product.wap?.[0]?.price}.00</p>
+                                        <div className="mt-3">
+                                            <button onClick={() => setProductsCartModel(product)} className="w-full bg-green-600 text-white py-2 rounded font-semibold">Add to cart</button>
+                                        </div>
                                     </div>
-                                    <h2 className="text-m  mt-4" style={{ fontWeight: 550 }}>{product.title}</h2>
-                                    <p className="text-green-600 font-bold mt-2">₹{product.wap[0].price}.00</p>
-                                    <p className="bg-green-600 mt-2 text-white px-4 py-2 rounded cursor-pointer" style={{ fontWeight: 550 }}>Add to cart</p>
-                                </div>
+                                ))}
                             </div>
-                        )): <div className="text-center h-screen py-20 text-gray-500">No products found in this collection.</div>}
+                        ) : (
+                            <div className="text-center h-screen py-20 text-gray-500">No products found in this collection.</div>
+                        )}
                     </div>
                 </div >
             </div >
+            {productsCartModel && (
+                <Cartmodel
+                    product={productsCartModel}
+                    onClose={() => setProductsCartModel(null)}
+                />
+            )}
         </>
     );
 }

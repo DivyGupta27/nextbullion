@@ -16,6 +16,10 @@ const nextConfig = {
       },
       {
         protocol: "https",
+        hostname: "bullionmukhwas.com",
+      },
+      {
+        protocol: "https",
         hostname: "cdn.shopify.com",
       },
       {

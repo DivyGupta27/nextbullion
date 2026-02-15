@@ -61,6 +61,7 @@ export default function ProductModal({ product, onClose }: any) {
             }
 
             toast.success("Added to cart")
+            window.dispatchEvent(new Event('cartUpdated'));
             onClose()
             setLoading(false);
         } catch (error) {

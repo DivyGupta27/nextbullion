@@ -14,6 +14,7 @@ type IWeightPrice = {
 type Product = {
   _id: string;
   title: string;
+  slug: string,
   category: string;
   description: string;
   images: string[];
@@ -172,7 +173,6 @@ export default function AdminProducts() {
 
   return (
     <div className="space-y-10 px-8">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Products</h1>
@@ -189,13 +189,11 @@ export default function AdminProducts() {
         </Link>
       </div>
 
-      {/* Product Cards */}
       <div className="space-y-6">
         {products.map((product, i) => (
           <div key={product._id} className="bg-white rounded-2xl shadow-md hover:shadow-xl transition flex flex-col sm:flex-row overflow-hidden">
             <div className="relative w-[280px] flex sm:flex-col flex-row gap-2">
 
-              {/* Main Image */}
               <div className="relative w-full h-[220px]">
                 <Image
                   src={
@@ -214,7 +212,6 @@ export default function AdminProducts() {
                 )}
               </div>
 
-              {/* Thumbnail Images */}
               <div className="flex gap-2 items-center flex justify-center p-2 sm:flex-row flex-col">
                 {product.images?.slice(0, product.images.length).map((img: string, i: number) => (
                   <div key={i} className="relative h-15 w-15">
@@ -286,9 +283,23 @@ export default function AdminProducts() {
               {/* Actions */}
               <div className="flex items-center gap-6 mt-6">
 
-                <button onClick={() => setEditProduct(product)}
-                  className="flex items-center gap-2 text-blue-600 hover:text-blue-700 transition cursor-pointer"
+                <button
+                  onClick={() =>
+                    setEditProduct({
+                      _id: product._id,
+                      title: product.title || "",
+                      slug: product.slug || "",
+                      category: product.category || "",
+                      description: product.description || "",
+                      images: product.images || [],
+                      wap: product.wap?.length
+                        ? product.wap
+                        : [{ weight: "", price: 0 }],
+                      isActive: product.isActive ?? true,
+                    })
+                  }
                 >
+
                   <i className="fa-solid fa-pen"></i>
                   Edit
                 </button>
@@ -354,13 +365,15 @@ export default function AdminProducts() {
 
             <h1 className="text-2xl font-bold">Edit Product</h1>
 
-            {/* Title */}
             <input value={editProduct.title} onChange={(e) => setEditProduct({ ...editProduct, title: e.target.value })}
               className="w-full border p-2 rounded"
               placeholder="Title"
             />
+            <input value={editProduct.slug} onChange={(e) => setEditProduct({ ...editProduct, slug: e.target.value })}
+              className="w-full border p-2 rounded"
+              placeholder="Product Slug"
+            />
 
-            {/* Category */}
             <select
               value={editProduct.category}
               onChange={(e) => setEditProduct({ ...editProduct, category: e.target.value })}
@@ -372,7 +385,6 @@ export default function AdminProducts() {
               ))}
             </select>
 
-            {/* Description */}
             <textarea
               value={editProduct.description}
               onChange={(e) =>
@@ -381,11 +393,9 @@ export default function AdminProducts() {
               className="w-full border p-2 rounded h-full"
               placeholder="Description"
             />
-            {/* Image Section */}
             <div className="space-y-3">
               <h2 className="font-semibold">Images</h2>
 
-              {/* Upload Button */}
               <label className="border-2 border-dashed p-4 rounded cursor-pointer text-center block">
                 Upload Images
                 <input
@@ -397,7 +407,6 @@ export default function AdminProducts() {
                 />
               </label>
 
-              {/* Preview Images */}
               <div className="flex gap-2 flex-wrap">
                 {editProduct.images?.map((img, index) => (
                   <div key={index} className="relative w-20 h-20">
@@ -408,7 +417,6 @@ export default function AdminProducts() {
                       className="object-cover rounded"
                     />
 
-                    {/* Remove Button */}
                     <button
                       type="button"
                       onClick={() => {
@@ -426,7 +434,6 @@ export default function AdminProducts() {
               </div>
             </div>
 
-            {/* Weight & Price Editor */}
             <div className="space-y-3">
               <h2 className="font-semibold">Weight & Price</h2>
 
@@ -479,9 +486,6 @@ export default function AdminProducts() {
                 </div>
               ))}
 
-
-
-              {/* Add New Weight */}
               <button
                 type="button"
                 onClick={() =>
@@ -495,22 +499,21 @@ export default function AdminProducts() {
                 + Add Weight
               </button>
             </div>
-              <select
-                value={editProduct?.isActive ? "true" : "false"}
-                onChange={(e) =>
-                  setEditProduct(
-                    editProduct && {
-                      ...editProduct,
-                      isActive: e.target.value === "true",
-                    }
-                  )
-                }
-                className="border p-2 rounded w-full"
-              >
-                <option value="true">Active</option>
-                <option value="false">Inactive</option>
-              </select>
-            {/* Buttons */}
+            <select
+              value={editProduct?.isActive ? "true" : "false"}
+              onChange={(e) =>
+                setEditProduct(
+                  editProduct && {
+                    ...editProduct,
+                    isActive: e.target.value === "true",
+                  }
+                )
+              }
+              className="border p-2 rounded w-full"
+            >
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </select>
             <div className="flex justify-end gap-4 mt-4">
               <button
                 onClick={() => setEditProduct(null)}

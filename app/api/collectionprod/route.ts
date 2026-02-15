@@ -13,15 +13,20 @@ export async function GET(request: Request) {
     const minPrice = searchParams.get("min");
     const maxPrice = searchParams.get("max");
 
-    if (!slug) return NextResponse.json({ message: "Slug is required" }, { status: 400 });
-
-    const collection = await Collection.findOne({ slug }).lean();
-    if (!collection) return NextResponse.json({ message: "Collection not found" }, { status: 404 });
+    // If slug === 'all' we return all products (subject to filters), otherwise try to resolve the collection
+    let collection: any = null;
+    if (slug && slug.toLowerCase() !== "all") {
+      collection = await Collection.findOne({ slug }).lean();
+      if (!collection) return NextResponse.json({ message: "Collection not found" }, { status: 404 });
+    }
 
     const filter: any = {
-      category: collection._id,
       isActive: true,
     };
+
+    if (collection) {
+      filter.category = collection._id;
+    }
 
     // Build wap $elemMatch combining weight and/or price conditions
     const weightParams = searchParams.getAll("weights");

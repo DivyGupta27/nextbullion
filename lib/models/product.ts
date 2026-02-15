@@ -7,6 +7,7 @@ interface IWeightPrice {
 
 export interface IProduct extends Document {
   title: string;
+  slug: string;
   category: Types.ObjectId;
   description: string;
   images: string[];
@@ -17,6 +18,7 @@ export interface IProduct extends Document {
 const ProductSchema = new Schema<IProduct>(
   {
     title: { type: String, required: true },
+    slug: { type: String, required: true },
     category: {
       type: Schema.Types.ObjectId,
       ref: "Collection",

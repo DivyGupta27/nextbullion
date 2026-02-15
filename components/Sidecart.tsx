@@ -5,33 +5,46 @@ import decodeToken from "../app/functions/decode";
 import { toast } from "react-toastify";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-export default function Sidecart({ open, setOpen }: { open: boolean, setOpen: (open: boolean) => void }) {
+export default function Sidecart({ open, setOpen,UserCart,setUserCart }: { open: boolean, setOpen: (open: boolean) => void,  UserCart: any[],
+  setUserCart: React.Dispatch<React.SetStateAction<any[]>>; }) {
     const [UserData, setUserData] = useState<any>(null);
-    const [UserCart, setUserCart] = useState<any[]>([]);
+    // const [UserCart, setUserCart] = useState<any[]>([]);
     const Router = useRouter();
+
     useEffect(() => {
         setUserData(decodeToken());
     }, []);
-    useEffect(() => {
-        const fetchCarts = async () => {
-            try {
-                if (!UserData?.id) return;
 
-                const res = await fetch(`/api/cart?user_id=${UserData.id}`);
+    // fetch carts function available to event handler
+    const fetchCarts = async () => {
+        try {
+            if (!UserData?.id) return;
 
-                const dataRes = await res.json();
+            const res = await fetch(`/api/cart?user_id=${UserData.id}`);
 
-                if (!res.ok) {
-                    throw new Error(dataRes.message);
-                }
-                setUserCart(Array.isArray(dataRes) ? dataRes : dataRes?.usercart ?? []);
-            } catch (error) {
-                console.error(error);
-                toast.error("Something went wrong");
+            const dataRes = await res.json();
+
+            if (!res.ok) {
+                throw new Error(dataRes.message);
             }
+            setUserCart(Array.isArray(dataRes) ? dataRes : dataRes?.usercart ?? []);
+        } catch (error) {
+            console.error(error);
+            toast.error("Something went wrong");
+        }
+    };
+
+    useEffect(() => {
+        // initial fetch
+        if (UserData?.id) fetchCarts();
+
+        // refetch when other parts of the app dispatch the custom event
+        const handler = () => {
+            if (UserData?.id) fetchCarts();
         };
 
-        fetchCarts();
+        window.addEventListener("cartUpdated", handler as EventListener);
+        return () => window.removeEventListener("cartUpdated", handler as EventListener);
     }, [UserData]);
 
     const handleDelete = async (id: string) => {
@@ -47,6 +60,7 @@ export default function Sidecart({ open, setOpen }: { open: boolean, setOpen: (o
             if (res.ok) {
                 toast.success("Item deleted successfully");
                 setUserCart(prev => prev.filter((it: any) => it._id !== id));
+                window.dispatchEvent(new Event("cartUpdated"));
             } else {
                 toast.error(data.message || "Delete failed");
             }
@@ -58,7 +72,7 @@ export default function Sidecart({ open, setOpen }: { open: boolean, setOpen: (o
     const totalAmount = UserCart.reduce((total: number, item: any) => { return total + (item.price * item.quantity); }, 0);
 
     return (
-        <div className={`fixed top-0 right-0 h-full z-50 w-[350px] bg-white shadow-lg transform transition-transform duration-300 ease-in-out ${open ? "translate-x-0" : "translate-x-full"}`}>
+        <div className={`fixed top-0 right-0 h-full z-50 w-[350px] bg-white shadow-lg transform transition-transform duration-300 overflow-hidden ease-in-out ${open ? "translate-x-0" : "translate-x-full"}`}>
             <div className="flex items-center justify-between w-full ">
                 <button
                     onClick={() => setOpen(false)}
@@ -77,7 +91,7 @@ export default function Sidecart({ open, setOpen }: { open: boolean, setOpen: (o
                 <span className="mx-8">COD now available on orders above ₹300 🛒💸</span>
             </Marquee>
 
-            <div>
+            <div className="max-h-[calc(100vh-220px)] overflow-auto pb-36">
                 {UserCart.length > 0 ? (
                     UserCart.map((items: any) => (
                         <div key={items._id} className="p-2 flex h-30 relative">
@@ -112,13 +126,13 @@ export default function Sidecart({ open, setOpen }: { open: boolean, setOpen: (o
                 ) : (
                     <div className="flex justify-center items-center my-40 flex-col">
                         <h1 className="text-center text-xl font-bold mt-4">Your shopping bag is empty</h1>
-                        <button className="text-white bg-black py-5 px-8 capitalize text-center mt-4" onClick={() => { Router.push(`/`) }}>go to the shop</button>
+                        <button className="text-white bg-black py-5 px-8 capitalize text-center mt-4" onClick={() => { Router.push(`/collections/all`) }}>go to the shop</button>
                     </div>
                 )}
             </div>
             <div className="absolute bottom-0 w-full">
                 <div className="flex justify-between px-10 py-2">
-                    <h1 className="text-xl">Total:</h1>
+                    <h1 className={`text-xl ${UserCart.length == 0 ?'hidden':''}`}>Total:</h1>
                     <div>
                         {UserCart.length > 0 ? (
                             <>
