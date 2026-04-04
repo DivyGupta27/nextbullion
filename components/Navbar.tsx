@@ -14,6 +14,7 @@ import Tabs from "./Tabs";
 export default function Navbar() {
 
     // console.log('this is session',localStorage.getItem('token'));
+    const [userData, setUserData] = useState<any>(null);
     const [loginmodal, setloginmodal] = useState(false);
     const [relog, setrelog] = useState('login');
     const [searchmodal, setsearchmodal] = useState(false);
@@ -31,19 +32,41 @@ export default function Navbar() {
     const ismodel = searchParams.get("login_model")
 
     useEffect(() => {
+        fetch("/api/auth/me")
+            .then(res => res.json())
+            .then(data => setUserData(data.user));
+    }, []);
+
+    useEffect(() => {
         if (ismodel === "true") {
             setloginmodal(true);
         }
     }, [ismodel]);
 
     useEffect(() => {
-        if (searchmodal && products.length === 0) {
-            fetch('/api/product/getproduct')
+        if (searchmodal && products.length === 0 && searchValue.trim() === "") {
+            fetch(`/api/product/getproduct`)
                 .then(r => r.json())
                 .then(d => { if (d?.products) setProducts(d.products); })
                 .catch(e => console.error(e));
         }
     }, [searchmodal]);
+
+    // Fetch filtered products when user types (debounced)
+    useEffect(() => {
+        if (!searchmodal) return;
+        const q = searchValue.trim();
+        let handle: number | undefined;
+        if (q === "") return;
+        handle = window.setTimeout(() => {
+            fetch(`/api/product/getproduct?title=${encodeURIComponent(q)}`)
+                .then(r => r.json())
+                .then(d => { if (d?.products) setProducts(d.products); })
+                .catch(e => console.error(e));
+        }, 300);
+
+        return () => { if (handle) clearTimeout(handle); };
+    }, [searchValue, searchmodal]);
 
     useEffect(() => {
         function handleClickOutside(e: MouseEvent) {
@@ -76,7 +99,7 @@ export default function Navbar() {
 
                     <nav className="hidden md:flex items-center gap-12 justify-center">
                         <Link href="/" className="text-lg md:text-lg font-semibold heading-underlined transition-transform duration-500 ease-in-out hover:scale-105 hover:text-[#07a007]">Home</Link>
-                        <Link href="/collections" onMouseEnter={() => setdropdownmodal(true)} className=" text-lg md:text-lg font-semibold heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]" aria-haspopup="true" aria-expanded={dropdownmodal}>All Categories</Link>
+                        <Link href="/collections"  onMouseEnter={() => setdropdownmodal(true)} className=" text-lg md:text-lg font-semibold heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]" aria-haspopup="true" aria-expanded={dropdownmodal}>All Categories</Link>
                         <Link href="/collections/uphaar" className="font-semibold text-lg md:text-lg heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">Uphaar</Link>
                         <Link href="/aboutus" className="font-semibold text-xl md:text-lg heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">About Us</Link>
                         <Link href="/contact" className="font-semibold text-xl md:text-lg heading-underlined transition-transform duration-300 ease-in-out hover:scale-105 hover:text-[#07a007]">Contact Us</Link>
@@ -86,7 +109,7 @@ export default function Navbar() {
                         <div onClick={() => { setsearchmodal(true); setTimeout(() => searchInputRef.current?.focus(), 50); }} className="text-lg md:text-xl cursor-pointer">
                             <i className="fa-solid fa-magnifying-glass"></i>
                         </div>
-                        <div onClick={() => { localStorage.getItem('token') ? router.push("/account") : setloginmodal(true) }} className="text-lg md:text-xl hidden md:flex">
+                        <div onClick={() => { userData ? router.push("/account") : setloginmodal(true) }} className="text-lg md:text-xl hidden md:flex">
                             <i className="fa-solid fa-user"></i>
                         </div>
                         <div onClick={() => setOpen(true)} className="text-lg md:text-xl cursor-pointer relative">
@@ -150,7 +173,7 @@ export default function Navbar() {
                         {/* live results */}
                         {searchValue.trim() !== '' && (
                             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 bg-white gap-5 max-h-80 overflow-auto ">
-                                {products.filter(p => p.title.toLowerCase().includes(searchValue.toLowerCase())).slice(0, 8).map(p => (
+                                {products.map(p => (
                                     <Link key={p._id} href={`/products/${p.slug}`} className="flex items-center gap-4 p-3 hover:bg-gray-50 border-b border-gray-200">
                                         <img src={p.images?.[0] || '/assets/product-placeholder.png'} alt={p.title} className="w-12 h-12 object-cover rounded" />
                                         <div className="flex-1">
@@ -172,43 +195,43 @@ export default function Navbar() {
             <div ref={dropdownRef} className={`h-[100vh] absolute inset-0 mt-25 z-50 bg-white flex items-center justify-center transition-all duration-500  ${dropdownmodal ? 'block' : 'hidden'}`}>
                 {/* sdhfishigfhsi */}
 
-                <div className="container mx-auto  h-full flex mt-20 justify-center">
+                <div className="container mx-auto  h-full flex mt-20 justify-center" onMouseOver={() => setdropdownmodal(true)} onMouseLeave={() => setdropdownmodal(false)}>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-50">
                         <div>
                             <h3 className="text-lg font-semibold mb-4 heading-underline">Mukhwas</h3>
                             <ul className="space-y-2">
-                                <li><Link href="/collections/natural-mukhwas" className="hover:text-green-500">Natural Mukhwas</Link></li>
-                                <li><Link href="/collections/silver-coated-products" className="hover:text-green-500">Silver Coated Products</Link></li>
-                                <li><Link href="/collections/dehydrated-fruits" className="hover:text-green-500">Dehydrated Fruits</Link></li>
-                                <li><Link href="/collections/jelly-candy" className="hover:text-green-500">Jelly & Candy</Link></li>
-                                <li><Link href="/collections/seeds" className="hover:text-green-500">Jelly & Candy</Link></li>
-                                <li><Link href="/collections/khatta-churan" className="hover:text-green-500">Khatta Churan</Link></li>
-                                <li><Link href="/collections/khatta-mitha-churan" className="hover:text-green-500">Khatta Mitha Churan</Link></li>
-                                <li><Link href="/collections/saunf" className="hover:text-green-500">Sonff</Link></li>
-                                <li><Link href="/collections/chhuara-products" className="hover:text-green-500">Chhuara Products</Link></li>
-                                <li><Link href="/collections/sweet-candy" className="hover:text-green-500">Sweet Candy</Link></li>
+                                <li><Link href="/collections/natural-mukhwas" className="hover:text-[#28a745]">Natural Mukhwas</Link></li>
+                                <li><Link href="/collections/silver-coated-products" className="hover:text-[#28a745]">Silver Coated Products</Link></li>
+                                <li><Link href="/collections/dehydrated-fruits" className="hover:text-[#28a745]">Dehydrated Fruits</Link></li>
+                                <li><Link href="/collections/jelly-candy" className="hover:text-[#28a745]">Jelly & Candy</Link></li>
+                                <li><Link href="/collections/seeds" className="hover:text-[#28a745]">Jelly & Candy</Link></li>
+                                <li><Link href="/collections/khatta-churan" className="hover:text-[#28a745]">Khatta Churan</Link></li>
+                                <li><Link href="/collections/khatta-mitha-churan" className="hover:text-[#28a745]">Khatta Mitha Churan</Link></li>
+                                <li><Link href="/collections/saunf" className="hover:text-[#28a745]">Sonff</Link></li>
+                                <li><Link href="/collections/chhuara-products" className="hover:text-[#28a745]">Chhuara Products</Link></li>
+                                <li><Link href="/collections/sweet-candy" className="hover:text-[#28a745]">Sweet Candy</Link></li>
                             </ul>
                         </div>
                         <div>
                             <h3 className="text-lg font-semibold mb-4 heading-underline">Mixtures</h3>
                             <ul className="space-y-2">
-                                <li><Link href="/collections/sonff-supari-mixtures" className="hover:text-green-500">Sonff & Supari Mixtures</Link></li>
-                                <li><Link href="/collections/sonff-mixtures-non-supari" className="hover:text-green-500">Sonff Mixtures (Non Supari)</Link></li>
-                                <li><Link href="/collections/pan-gulkand-mixtures" className="hover:text-green-500">Pan & Gulkand Mixtures</Link></li>
+                                <li><Link href="/collections/sonff-supari-mixtures" className="hover:text-[#28a745]">Sonff & Supari Mixtures</Link></li>
+                                <li><Link href="/collections/sonff-mixtures-non-supari" className="hover:text-[#28a745]">Sonff Mixtures (Non Supari)</Link></li>
+                                <li><Link href="/collections/pan-gulkand-mixtures" className="hover:text-[#28a745]">Pan & Gulkand Mixtures</Link></li>
                             </ul>
                         </div>
                         <div>
                             <h3 className="text-lg font-semibold mb-4 heading-underline">Supari</h3>
                             <ul className="space-y-2">
-                                <li><Link href="/collections/chikini-supari" className="hover:text-green-500">Chikni Supari</Link></li>
-                                <li><Link href="/collections/seki-cutting-supari" className="hover:text-green-500">Seki & Cutting Supari</Link></li>
+                                <li><Link href="/collections/chikini-supari" className="hover:text-[#28a745]">Chikni Supari</Link></li>
+                                <li><Link href="/collections/seki-cutting-supari" className="hover:text-[#28a745]">Seki & Cutting Supari</Link></li>
                             </ul>
                         </div>
                         <div>
                             <h3 className="text-lg font-semibold mb-4 heading-underline">Gift Pack</h3>
                             <div className="flex space-x-4">
                                 <ul className="space-y-2">
-                                    <li><Link href="/collections/uphaar" className="hover:text-green-500">Uphaar</Link></li>
+                                    <li><Link href="/collections/uphaar" className="hover:text-[#28a745]">Uphaar</Link></li>
                                 </ul>
                             </div>
                         </div>

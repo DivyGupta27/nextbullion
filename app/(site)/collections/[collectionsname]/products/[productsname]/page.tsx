@@ -5,8 +5,10 @@ import Navbar from "@/components/Navbar";
 import Marquee from "react-fast-marquee";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import decodeToken from "@/app/functions/decode";
+// import decodeToken from "@/app/functions/decode";
 import { toast } from "react-toastify";
+import Link from "next/link";
+import ImageMagnifier from "@/components/ImageMagnifier";
 
 type WAP = {
     weight: string;
@@ -62,7 +64,10 @@ export default function ProductName({
     }, [productsname]);
 
     useEffect(() => {
-        setUserData(decodeToken());
+            fetch("/api/auth/me")
+      .then(res => res.json())
+      .then(data => setUserData(data.user));
+        // setUserData(decodeToken());
     }, []);
 
     if (!product) {
@@ -109,7 +114,7 @@ export default function ProductName({
                     <div className="flex flex-col gap-4">
                         <div className="w-full bg-white flex gap-6">
 
-                            <div className="hidden md:flex flex-col gap-4">
+                            <div className="hidden md:flex flex-col gap-4 bg-gray-100">
                                 {product.images.map((img, i) => (
                                     <div
                                         key={i}
@@ -126,14 +131,16 @@ export default function ProductName({
                                 ))}
                             </div>
 
-                            <div className="relative w-full aspect-square">
-                                <Image
+                            <div className="relative w-full aspect-square bg-gray-100">
+                                <ImageMagnifier src={selectedImage} />
+
+                                {/* <Image
                                     src={selectedImage}
                                     alt={product.title}
                                     fill
                                     className="object-contain"
                                     priority
-                                />
+                                /> */}
                             </div>
 
                         </div>
@@ -258,9 +265,49 @@ export default function ProductName({
                                 {loading ? 'ADDING...' : 'ADD TO CART'}
                             </button>
                         </div>
-                        <button className="w-[60%] bg-black text-white py-4 font-semibold tracking-widest hover:opacity-90 transition">
+                        <Link href={'/checkout'} onClick={async () => {
+                                if (!userData?.id && !userData?.user_id) {
+                                    toast.error("Please login first");
+                                    return;
+                                }
+                                if (!selectedWeight) {
+                                    toast.error("Please select weight");
+                                    return;
+                                }
+                                setLoading(true);
+                                try {
+                                    const body = {
+                                        user_id: userData?.id || userData?.user_id || "",
+                                        email: userData?.email || "",
+                                        product_id: product._id,
+                                        title: product.title,
+                                        price: selectedPrice,
+                                        quantity: qty,
+                                        weight: selectedWeight,
+                                        image: product.images?.[0] || "",
+                                    };
+
+                                    const res = await fetch('/api/cart', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify(body),
+                                    });
+
+                                    const data = await res.json();
+
+                                    if (!res.ok) throw new Error(data.message || 'Failed to add to cart');
+
+                                    toast.success('Added to cart');
+                                    window.dispatchEvent(new Event('cartUpdated'));
+                                } catch (err) {
+                                    console.error(err);
+                                    toast.error('Something went wrong');
+                                } finally {
+                                    setLoading(false);
+                                }
+                           }} className="w-[60%] bg-black text-white p-4 font-semibold tracking-widest hover:opacity-90 transition">
                             BUY IT NOW
-                        </button>
+                        </Link>
 
 
                         <div className="bg-gray-100 p-4 rounded text-sm">

@@ -45,7 +45,7 @@ export default function Filter({ weightOptions, myFilter, selectedWeights, onTog
                     <div className="text-base font-medium space-y-2 mt-5 cursor-pointer">
                         <p onClick={() => handlePriceFilter?.(50, 100)} className=" hover:text-green-600">₹50-₹100</p>
                         <p onClick={() => handlePriceFilter?.(100, 200)} className=" hover:text-green-600">₹100-₹200</p>
-                        <p onClick={() => handlePriceFilter?.(201, 300)} className=" hover:text-green-600">₹201-₹300</p>
+                        <p onClick={() => handlePriceFilter?.(201, 5000)} className=" hover:text-green-600">₹201-₹5000</p>
                     </div>
                 </div>
             </div>

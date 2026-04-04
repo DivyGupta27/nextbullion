@@ -1,6 +1,7 @@
 import { connectDB } from "@/lib/db";
 import Collection from "@/lib/models/collection";
 import { NextResponse } from "next/server";
+import cloudinary from "@/lib/cloudinary";
 
 export async function POST(req: Request) {
   try {
@@ -60,18 +61,42 @@ export async function DELETE(req: Request) {
   try {
     await connectDB();
     const { id } = await req.json();
-    const deletedCollection = await Collection.findByIdAndDelete(id);
 
-    if (!deletedCollection) {
-      return NextResponse.json(
-        { message: "Collection not found" },
-        { status: 404 }
-      );
-    }   
+    const collection = await Collection.findById(id);
 
-    return NextResponse.json({
-      message: "Collection deleted successfully",
-    });
+    if (!collection) {
+      return NextResponse.json({ message: "Collection not found" }, { status: 404 });
+    }
+
+    const extractPublicId = (url: string) => {
+      try {
+        const afterUpload = url.split('/upload/')[1] || url;
+        const parts = afterUpload.split('/');
+        if (parts.length && /^v\d+$/.test(parts[0])) parts.shift();
+        const joined = parts.join('/');
+        const dotIndex = joined.lastIndexOf('.');
+        return dotIndex > -1 ? joined.substring(0, dotIndex) : joined;
+      } catch (err) {
+        return null;
+      }
+    };
+
+    const img = collection.image;
+    let cloudinaryResult = null;
+    if (img) {
+      const publicId = extractPublicId(img);
+      if (publicId) {
+        try {
+          cloudinaryResult = await cloudinary.uploader.destroy(publicId, { resource_type: 'image' });
+        } catch (err) {
+          console.warn('Cloudinary delete failed for', publicId, err);
+        }
+      }
+    }
+
+    await Collection.findByIdAndDelete(id);
+
+    return NextResponse.json({ message: 'Collection deleted successfully', cloudinaryResult });
   } catch (error) {
     console.log("Collection DELETE Error:", error);
 

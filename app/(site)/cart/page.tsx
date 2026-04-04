@@ -1,5 +1,5 @@
 'use client'
-import decodeToken from "@/app/functions/decode";
+// import decodeToken from "@/app/functions/decode";
 import Navbar from "@/components/Navbar";
 import Image from "next/image";
 import Link from "next/link";
@@ -18,7 +18,10 @@ export default function Contact() {
     const [UserCart, setUserCart] = useState<any[]>([]);
     const Router = useRouter();
     useEffect(() => {
-        setUserData(decodeToken());
+            fetch("/api/auth/me")
+      .then(res => res.json())
+      .then(data => setUserData(data.user));
+        // setUserData(decodeToken());
     }, []);
     useEffect(() => {
         const fetchCarts = async () => {
@@ -201,11 +204,11 @@ export default function Contact() {
                                 <h1 className="text-base">Total</h1>
                                 <span className="font-semibold text-lg">₹{UserCart.reduce((s, it) => s + (it.price * it.quantity), 0)}.00</span>
                             </div>
-                            <p className="mb-3">Discount will be applied on checkout</p>
+                            <p className="mb-5">Discount will be applied on checkout</p>
                             {UserCart.length>0 && UserData.id ?(
-                                <Link href={'/checkout'} className="w-full md:w-60 bg-green-600 hover:bg-green-700 text-white py-4 px-1 mt-3 uppercase">Proceed to Checkout</Link>
+                                <Link href={'/checkout'} className="w-full md:w-60 bg-green-600 hover:bg-green-700 text-white py-4 px-4 mt-3 uppercase">Proceed to Checkout</Link>
                             ):(
-                                <button className="w-full md:w-60 bg-green-600 hover:bg-green-700 text-white py-4 px-1 mt-3 uppercase">Proceed to Checkout</button>
+                                <button onClick={()=>toast.error('add atleast one item')} className="w-full md:w-60 bg-green-600 hover:bg-green-700 text-white py-4 px-4 mt-3 uppercase">Proceed to Checkout</button>
                             )}
                         </div>
                     </div>

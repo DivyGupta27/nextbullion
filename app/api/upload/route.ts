@@ -11,6 +11,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       url: uploaded.secure_url,
+      public_id: uploaded.public_id,
     });
   } catch (error) {
     console.log("Upload Error:", error);

@@ -9,7 +9,7 @@ import { useEffect, use, useState } from "react";
 import Cartmodel from "@/components/Cartmodel";
 const options = [
     {title:"Featured",slug:''},
-    {title:"Best Selling",slug:'best_selling'},
+    // {title:"Best Selling",slug:'best_selling'},
     {title:"Alphabetically, A-Z",slug:'a_to_z'},
     {title:"Alphabetically, Z-A",slug:'z_to_a'},
     {title:"Price, low to high",slug:'low_to_high'},
@@ -44,9 +44,11 @@ export default function CollectionsName({
 
                 const minParam = searchParams.get("min");
                 const maxParam = searchParams.get("max");
+                const sortByParam = searchParams.get("sort_by");
                 const weightsFromSearch = searchParams.getAll("weights");
                 const normalizedWeights = weightsFromSearch.flatMap(p => p.split(",").map(w => w.trim()).filter(Boolean));
-
+                
+                if (sortByParam) params.set("sort_by", sortByParam);
                 if (minParam) params.set("min", minParam);
                 if (maxParam) params.set("max", maxParam);
                 normalizedWeights.forEach(w => params.append("weights", w));
@@ -80,7 +82,7 @@ export default function CollectionsName({
     const sortBy = (sortby: string) => {
         const params = new URLSearchParams(searchParams.toString());
 
-        params.set("sory_by", sortby.toString());
+        params.set("sort_by", sortby.toString());
 
         router.push(`?${params.toString()}`);
     };
@@ -159,7 +161,7 @@ export default function CollectionsName({
                         <div className="text-base font-medium space-y-2 mt-2 cursor-pointer">
                             <p className="hover:text-green-600" onClick={() => handlePriceFilter(50, 100)}>₹50-₹100</p>
                             <p className="hover:text-green-600" onClick={() => handlePriceFilter(100, 200)}>₹100-₹200</p>
-                            <p className="hover:text-green-600" onClick={() => handlePriceFilter(201, 800)}>₹201-₹800</p>
+                            <p className="hover:text-green-600" onClick={() => handlePriceFilter(201, 5000)}>₹201-₹5000</p>
                         </div>
                     </div>
                 </div>
@@ -172,7 +174,7 @@ export default function CollectionsName({
                             <div className="flex gap-1 ">
                                 <div className={!showGrid ? "hidden" : "flex gap-1"}>
                                     {layout.map((layoutNum, index) => (
-                                        <div key={index} className={`flex items-center justify-center border px-3 py-2 hover:bg-black hover:text-white ${myGrid === layoutNum ? 'bg-black text-white' : ''}`} onClick={() => { setMyGrid(layoutNum) }}>
+                                        <div key={index} className={`flex items-center md:block hidden justify-center border px-3 py-2 hover:bg-black hover:text-white ${myGrid === layoutNum ? 'bg-black text-white' : ''}`} onClick={() => { setMyGrid(layoutNum) }}>
                                             {layoutNum}
                                         </div>
                                     ))}
@@ -208,14 +210,14 @@ export default function CollectionsName({
                         {products.length > 0 ? (
                             <div className={`grid gap-4 p-4 ${myGrid === 4 ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" : myGrid === 3 ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3" : "grid-cols-1 sm:grid-cols-2"}`}>
                                 {products.map((product: any) => (
-                                    <div key={product._id} className="bg-white p-4 rounded-lg hover:shadow-lg transition flex flex-col">
+                                    <div key={product._id} className="bg-white p-4 rounded-lg hover:shadow-lg transition flex flex-col items-center">
                                         <div className="relative w-full h-44 md:h-48 overflow-hidden cursor-pointer" onClick={() => router.push(`${collectionsname}/products/${product.slug}`)}>
-                                            <Image src={product.images[0] || "https://via.placeholder.com/300"} alt={product.title} fill className="object-cover" />
+                                            <Image src={product.images[0] || "https://via.placeholder.com/300"} alt={product.title} fill className="object-contain" />
                                         </div>
                                         <h2 className="text-sm md:text-base mt-3" style={{ fontWeight: 550 }}>{product.title}</h2>
                                         <p className="text-green-600 font-bold mt-2">₹{product.wap?.[0]?.price}.00</p>
                                         <div className="mt-3">
-                                            <button onClick={() => setProductsCartModel(product)} className="w-full bg-green-600 text-white py-2 rounded font-semibold">Add to cart</button>
+                                            <button onClick={() => setProductsCartModel(product)} className="w-full bg-green-600 text-white py-2 px-4 rounded font-semibold">Add to cart</button>
                                         </div>
                                     </div>
                                 ))}

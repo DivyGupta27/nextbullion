@@ -8,10 +8,11 @@ export async function POST(req: Request) {
 
     const body = await req.json();
 
-    const { title, category, description, images, wap } = body;
+    const { title,slug, category, description, images, wap } = body;
 
     console.log("Received product data:", {
       title,
+      slug,
       category,
       description,
       images,
@@ -19,7 +20,7 @@ export async function POST(req: Request) {
     });
 
     // Basic validation
-    if (!title || !category || !wap || wap.length === 0) {
+    if (!title || !slug || !category || !wap || wap.length === 0) {
       return NextResponse.json(
         { message: "Missing required fields" },
         { status: 400 }
@@ -40,6 +41,7 @@ export async function POST(req: Request) {
 
     const product = await Product.create({
       title,
+      slug,
       category,
       description,
       images,

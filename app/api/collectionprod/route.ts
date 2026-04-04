@@ -66,8 +66,34 @@ export async function GET(request: Request) {
       filter.wap = { $elemMatch: wapMatch };
     }
 
-    console.log("Final product filter:", JSON.stringify(filter));
-    const products = await Product.find(filter).lean();
+    // Sorting support from query param `sort_by`
+    const sortBy = searchParams.get("sort_by") || "";
+    let sort: Record<string, number> = { createdAt: -1 };
+    switch (sortBy) {
+      case "a_to_z":
+        sort = { title: 1 };
+        break;
+      case "z_to_a":
+        sort = { title: -1 };
+        break;
+      case "low_to_high":
+        sort = { "wap.0.price": 1 };
+        break;
+      case "high_to_low":
+        sort = { "wap.0.price": -1 };
+        break;
+      case "new_to_old":
+        sort = { createdAt: -1 };
+        break;
+      case "old_to_new":
+        sort = { createdAt: 1 };
+        break;
+      default:
+        break;
+    }
+
+    console.log("Final product filter:", JSON.stringify(filter), "sort:", sortBy);
+    const products = await Product.find(filter).lean().sort(sort);
 
     return NextResponse.json({ collection, products });
   } catch (err) {

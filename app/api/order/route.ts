@@ -26,7 +26,6 @@ export async function POST(req: Request) {
       paymentStatus: paymentMethod === "cod" ? "pending" : "created",
     });
 
-    // If Razorpay payment, create razorpay order and return details
     if (paymentMethod === "razorpay") {
       const key_id = process.env.RAZORPAY_KEY_ID!;
       const key_secret = process.env.RAZORPAY_KEY_SECRET!;
@@ -42,7 +41,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ order, razorpayOrder, key_id });
     }
 
-    // If COD, clear cart immediately (order created with pending payment)
     if (paymentMethod === "cod") {
       try {
         await Cart.deleteMany({ user_id });
@@ -87,7 +85,6 @@ export async function PATCH(req: Request) {
 
     if (!updated) return NextResponse.json({ message: "Order not found" }, { status: 404 });
 
-    // Clear user's cart after successful payment
     try {
       await Cart.deleteMany({ user_id: updated.user_id });
     } catch (e) {

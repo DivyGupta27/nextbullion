@@ -13,6 +13,7 @@ type WeightPrice = {
 
 type FormData = {
   title: string;
+  slug: string;
   category: string;
   description: string;
   images?: string | File[];
@@ -32,6 +33,7 @@ export default function AdminProducts() {
   const [collectionstype, setCollectionstype] = useState<CollectionType[]>([]);
   const [formData, setFormData] = useState<FormData>({
     title: "",
+    slug: "",
     category: "",
     description: "",
     wap: [{ weight: "", price: 0 }],
@@ -53,7 +55,6 @@ export default function AdminProducts() {
       return { ...prev, wap: updated };
     });
   };
-
   const addWeightField = () => {
     setFormData(prev => ({
       ...prev,
@@ -129,6 +130,8 @@ export default function AdminProducts() {
       switch (name) {
         case "title":
           return { ...prev, title: value };
+        case "slug":
+          return { ...prev, slug: value };
         case "category":
           return { ...prev, category: value };
         case "description":
@@ -212,6 +215,15 @@ export default function AdminProducts() {
             value={formData.title}
             onChange={handleChange}
             placeholder="Product Title"
+            className="w-full border rounded-lg px-4 py-2 focus:border-green-600 outline-none"
+            required
+          />
+          <input
+            type="text"
+            name="slug"
+            value={formData.slug}
+            onChange={handleChange}
+            placeholder="Product slug"
             className="w-full border rounded-lg px-4 py-2 focus:border-green-600 outline-none"
             required
           />

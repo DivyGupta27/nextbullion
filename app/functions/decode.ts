@@ -1,17 +1,17 @@
-'use client';
+// 'use client';
 
-export default function decodeToken() {
-  if (typeof window === "undefined") return null;
+// export default function decodeToken() {
+//   if (typeof window === "undefined") return null;
 
-  const token = localStorage.getItem("token");
-  if (!token) return null;
+//   const token = localStorage.getItem("token");
+//   if (!token) return null;
 
-  try {
-    const payload = token.split(".")[1];
-    const decodedPayload = atob(payload);
-    return JSON.parse(decodedPayload);
-  } catch (err) {
-    console.error("Invalid token");
-    return null;
-  }
-}
+//   try {
+//     const payload = token.split(".")[1];
+//     const decodedPayload = atob(payload);
+//     return JSON.parse(decodedPayload);
+//   } catch (err) {
+//     console.error("Invalid token");
+//     return null;
+//   }
+// }

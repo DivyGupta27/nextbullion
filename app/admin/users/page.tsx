@@ -63,7 +63,7 @@ export default function UsersList() {
           </div>
 
           {/* Right Side Actions */}
-          <div className="flex gap-4">
+          {/* <div className="flex gap-4">
             <button className="text-blue-600 hover:text-blue-700 transition">
               Edit
             </button>
@@ -71,7 +71,7 @@ export default function UsersList() {
             <button className="text-red-600 hover:text-red-700 transition">
               Delete
             </button>
-          </div>
+          </div> */}
         </div>
       ))}
 

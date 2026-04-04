@@ -11,7 +11,7 @@ export async function POST(req: Request) {
 
     const { email, password } = await req.json();
 
-    if (!email || !password) { 
+    if (!email || !password) {
       return NextResponse.json(
         { message: "Email and password are required" },
         { status: 400 }
@@ -48,16 +48,43 @@ export async function POST(req: Request) {
       { expiresIn: "7d" }
     );
 
-    return NextResponse.json(
+    //     return NextResponse.json(
+    //       {
+    //         token,
+    //         user: {
+    //           id: user._id,
+    //           email: user.email,
+    //         },
+    //       },
+    //       { status: 200 }
+    //     );
+    //     response.cookies.set("token", token, {
+    //   httpOnly: true,              // 🔒 cannot access via JS
+    //   secure: process.env.NODE_ENV === "production",
+    //   sameSite: "strict",
+    //   path: "/",
+    //   maxAge: 60 * 60 * 24 * 7,    // 7 days
+    // });
+    const response = NextResponse.json(
       {
-        token,
         user: {
           id: user._id,
           email: user.email,
+          role: user.role,
         },
       },
       { status: 200 }
     );
+
+    response.cookies.set("token", token, {
+      httpOnly: true,             
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7, 
+    });
+
+    return response;
   } catch (error) {
     console.error("Login error:", error);
     return NextResponse.json(

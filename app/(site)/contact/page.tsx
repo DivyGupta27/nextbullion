@@ -83,9 +83,9 @@ export default function Contact() {
                     </h1>
                     <p className="mt-4 text-sm text-gray-600 ">Got a question, comment, or flavor request? We’re all ears and ready to serve up answers with a side of zest!</p>
                     <form onSubmit={handleSubmit}>
-                        <input type="text" placeholder="Name" name='name' value={formData.name} onChange={handleChange} className="w-full pt-3 border-b border-black mb-4 outline-none" />
-                        <input type="email" placeholder="Email" name='email' value={formData.email} onChange={handleChange} className="w-full pt-3 border-b border-black mb-4 outline-none" />
-                        <input type="text" placeholder="Subject" name='subject' value={formData.subject} onChange={handleChange} className="w-full pt-3 border-b border-black mb-4 outline-none" />
+                        <input type="text" placeholder="Name" name='name' value={formData.name} onChange={handleChange} required className="w-full pt-3 border-b border-black mb-4 outline-none" />
+                        <input type="email" placeholder="Email" name='email' value={formData.email} onChange={handleChange} required className="w-full pt-3 border-b border-black mb-4 outline-none" />
+                        <input type="text" placeholder="Subject" name='subject' value={formData.subject} onChange={handleChange} required className="w-full pt-3 border-b border-black mb-4 outline-none" />
                         <button className={`bg-green-600 text-white font-semibold text-base px-4 py-3 w-[100%] mt-4 uppercase ${loading ? "opacity-50 cursor-not-allowed" : ""}`}>{loading ? "Sending..." : "Send Message"}</button>
                     </form>
                 </div>

@@ -3,7 +3,7 @@
 import { toast } from "react-toastify";
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import decodeToken from "@/app/functions/decode";
+// import decodeToken from "@/app/functions/decode";
 
 type FormData = {
   email: string;
@@ -23,8 +23,10 @@ export default function Login({
   const [userData, setUserData] = useState<any>(null);
 
   useEffect(() => {
-    const data = decodeToken();
-    setUserData(data);
+    fetch("/api/auth/me")
+      .then(res => res.json())
+      .then(data => setUserData(data.user));
+    // setUserData(data);
   }, []);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -54,7 +56,6 @@ export default function Login({
       if (!res.ok) {
         throw new Error(data.message);
       }
-      localStorage.setItem("token", data.token);
       if (data.user && data.user.role === "admin") {
         router.push("/admin");
       }else{

@@ -10,10 +10,14 @@ import React from "react";
 export default function AdminNavbar() {
     const router = useRouter();
 
-    const handleLogout = () => {
-        localStorage.removeItem("token");
+    async function handleLogout() {
+        await fetch("/api/auth/logout", {
+            method: "POST",
+        });
+
         router.push("/");
-    };
+        router.refresh(); // optional
+    }
     const [open, setOpen] = React.useState(false);
 
     return (

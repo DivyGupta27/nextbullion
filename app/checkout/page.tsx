@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
-import decodeToken from "../functions/decode";
+// import decodeToken from "../functions/decode";
 import { toast, ToastContainer } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -46,8 +46,10 @@ export default function Checkout() {
   const [items, setItems] = useState<CartItem[]>([]);
 
   useEffect(() => {
-    const data = decodeToken();
-    setUserData(data);
+    fetch("/api/auth/me")
+      .then(res => res.json())
+      .then(data => setUserData(data.user));
+    // setUserData(data);
   }, []);
 
   useEffect(() => {
@@ -76,7 +78,6 @@ export default function Checkout() {
       })
       .catch((e) => console.error(e));
   }, [userData]);
-console.log("first this is user token",userData)
   const subtotal = items.reduce((s, it) => s + it.price * (it.quantity || 1), 0);
   const shipping = 0;
   const total = subtotal + shipping;
@@ -253,7 +254,6 @@ console.log("first this is user token",userData)
                 onChange={(e) => setCountry(e.target.value)}
               >
                 <option>India</option>
-                <option>United States</option>
               </select>
 
               <div className="grid grid-cols-2 gap-4">
@@ -330,15 +330,15 @@ console.log("first this is user token",userData)
                   <select className="w-full border rounded-md px-3 py-2 bg-white">
                     <option>Use a new address</option>
                   </select>
-                  <input placeholder="First name" className="input" />
-                  <input placeholder="Last name" className="input" />
-                  <input placeholder="Address" className="input" />
+                  <input placeholder="First name" className="input border rounded-md p-2 w-full" />
+                  <input placeholder="Last name" className="input border rounded-md p-2 w-full" />
+                  <input placeholder="Address" className="input border rounded-md p-2 w-full" />
                   <div className="grid grid-cols-3 gap-4">
-                    <input placeholder="City" className="input" />
+                    <input placeholder="City" className="input border rounded-md p-2 w-full" />
                     <select className="border rounded-md px-3 py-2 bg-white">
                       <option>State</option>
                     </select>
-                    <input placeholder="PIN code" className="input" />
+                    <input placeholder="PIN code" className="input border rounded-md p-2 w-full" />
                   </div>
                 </div>
               )}

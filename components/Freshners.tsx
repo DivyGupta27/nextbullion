@@ -19,7 +19,6 @@ export default function Freshners() {
                 if (!res.ok) {
                     throw new Error(data.message);
                 }
-                console.log('this is data', data)
                 setProducts(data.products || []);
                 // setCollection(data.collection || null);
 

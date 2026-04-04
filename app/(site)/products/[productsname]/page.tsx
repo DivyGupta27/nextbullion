@@ -5,8 +5,9 @@ import Navbar from "@/components/Navbar";
 import Marquee from "react-fast-marquee";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import decodeToken from "@/app/functions/decode";
+// import decodeToken from "@/app/functions/decode";
 import { toast } from "react-toastify";
+import Link from "next/link";
 
 type WAP = {
     weight: string;
@@ -62,7 +63,10 @@ export default function ProductName({
     }, [productsname]);
 
     useEffect(() => {
-        setUserData(decodeToken());
+        fetch("/api/auth/me")
+            .then(res => res.json())
+            .then(data => setUserData(data.user));
+        // setUserData(decodeToken());
     }, []);
 
     if (!product) {
@@ -92,8 +96,13 @@ export default function ProductName({
                     Home
                 </span>
 
-
                 <span>{'>'}</span>
+
+                {/* <span onClick={() => router.push(`/collections/${collectionsname}`)} className="hover:text-green-600 cursor-pointer capitalize">
+                    {collectionsname}
+                </span>
+
+                <span>{'>'}</span> */}
 
                 <span className="text-gray-500 font-medium capitalize">
                     {productsname}
@@ -102,12 +111,36 @@ export default function ProductName({
             <div className="bg-gray-100 py-12">
                 <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-16">
                     <div className="flex flex-col gap-4">
-                        {/* Main Image (top on mobile, left on desktop) */}
-                        <div className="relative w-full h-[320px] md:h-[520px] bg-white">
-                            <Image src={selectedImage} alt={product.title} fill className="object-cover" />
-                        </div>
+                        <div className="w-full bg-white flex gap-6">
 
-                        {/* Thumbnails - horizontal on mobile, vertical on desktop */}
+                            <div className="hidden md:flex flex-col gap-4">
+                                {product.images.map((img, i) => (
+                                    <div
+                                        key={i}
+                                        onClick={() => setSelectedImage(img)}
+                                        className={`relative w-24 h-24 cursor-pointer border overflow-hidden
+                                        ${selectedImage === img ? "border-black" : "border-gray-300"}`}>
+                                        <Image
+                                            src={img}
+                                            alt={`thumb-${i}`}
+                                            fill
+                                            className="object-cover"
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="relative w-full aspect-square">
+                                <Image
+                                    src={selectedImage}
+                                    alt={product.title}
+                                    fill
+                                    className="object-contain"
+                                    priority
+                                />
+                            </div>
+
+                        </div>
                         <div className="md:hidden mt-3">
                             <div className="flex gap-3 overflow-x-auto pb-2">
                                 {product.images.map((img, i) => (
@@ -119,16 +152,15 @@ export default function ProductName({
                         </div>
 
                         {/* Desktop thumbnails (vertical) */}
-                        <div className="hidden md:flex md:flex-col md:gap-4">
+                        {/* <div className="hidden md:flex md:flex-col md:gap-4">
                             {product.images.map((img, i) => (
                                 <div key={i} onClick={() => setSelectedImage(img)} className={`relative w-20 h-20 cursor-pointer border ${selectedImage === img ? "border-black" : "border-gray-300"}`}>
                                     <Image src={img} alt={`thumb-${i}`} fill className="object-cover" />
                                 </div>
                             ))}
-                        </div>
+                        </div> */}
                     </div>
 
-                    {/* RIGHT SIDE */}
                     <div className="space-y-6">
 
                         <div>
@@ -146,8 +178,6 @@ export default function ProductName({
                         <p className="text-gray-600 leading-relaxed">
                             {product.description}
                         </p>
-
-                        {/* Weight selection */}
                         <div className="mt-4">
                             <p className="font-semibold tracking-wide mb-3 border-b w-fit pb-1">WEIGHT</p>
                             <div className="flex gap-3 mt-2">
@@ -163,9 +193,8 @@ export default function ProductName({
                             </div>
                         </div>
 
-                        {/* Quantity + Add to Cart */}
                         <div>
-                            
+
                         </div>
                         <div className="flex items-center gap-6 mt-6">
 
@@ -229,13 +258,53 @@ export default function ProductName({
                                 } finally {
                                     setLoading(false);
                                 }
-                            }} className="bg-green-600 disabled:opacity-60 text-white px-10 py-4 font-semibold tracking-widest hover:bg-green-700 transition">
+                            }} className="bg-green-600 disabled:opacity-60 text-white px-3 md:px-10 py-4 font-semibold tracking-widest hover:bg-green-700 transition">
                                 {loading ? 'ADDING...' : 'ADD TO CART'}
                             </button>
                         </div>
-                        <button className="w-[60%] bg-black text-white py-4 font-semibold tracking-widest hover:opacity-90 transition">
+                        <Link href={'/checkout'} onClick={async () => {
+                            if (!userData?.id && !userData?.user_id) {
+                                toast.error("Please login first");
+                                return;
+                            }
+                            if (!selectedWeight) {
+                                toast.error("Please select weight");
+                                return;
+                            }
+                            setLoading(true);
+                            try {
+                                const body = {
+                                    user_id: userData?.id || userData?.user_id || "",
+                                    email: userData?.email || "",
+                                    product_id: product._id,
+                                    title: product.title,
+                                    price: selectedPrice,
+                                    quantity: qty,
+                                    weight: selectedWeight,
+                                    image: product.images?.[0] || "",
+                                };
+
+                                const res = await fetch('/api/cart', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify(body),
+                                });
+
+                                const data = await res.json();
+
+                                if (!res.ok) throw new Error(data.message || 'Failed to add to cart');
+
+                                toast.success('Added to cart');
+                                window.dispatchEvent(new Event('cartUpdated'));
+                            } catch (err) {
+                                console.error(err);
+                                toast.error('Something went wrong');
+                            } finally {
+                                setLoading(false);
+                            }
+                        }} className="w-[60%] bg-black text-white p-4 font-semibold tracking-widest hover:opacity-90 transition">
                             BUY IT NOW
-                        </button>
+                        </Link>
 
 
                         <div className="bg-gray-100 p-4 rounded text-sm">

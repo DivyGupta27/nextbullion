@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from "react";
 import Marquee from "react-fast-marquee";
-import decodeToken from "../app/functions/decode";
+// import decodeToken from "../app/functions/decode";
 import { toast } from "react-toastify";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -13,7 +13,10 @@ export default function Sidecart({ open, setOpen,UserCart,setUserCart }: { open:
     const Router = useRouter();
 
     useEffect(() => {
-        setUserData(decodeToken());
+            fetch("/api/auth/me")
+      .then(res => res.json())
+      .then(data => setUserData(data.user));
+        // setUserData(decodeToken());
     }, []);
 
     // fetch carts function available to event handler
@@ -109,7 +112,7 @@ export default function Sidecart({ open, setOpen,UserCart,setUserCart }: { open:
                                 />
                             </div>
                             <div className="bg-white  flex flex-col   px-10">
-                                <h2 className="text-md  font-medium line-clamp-2">
+                                <h2 className="text-md mt-2 font-medium line-clamp-2">
                                     {items.title}
                                 </h2>
                                 <p className="text-gray-600 ">

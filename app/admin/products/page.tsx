@@ -284,6 +284,7 @@ export default function AdminProducts() {
               <div className="flex items-center gap-6 mt-6">
 
                 <button
+                className="flex items-center gap-2 text-green-600 hover:text-green-700 transition cursor-pointer"
                   onClick={() =>
                     setEditProduct({
                       _id: product._id,
